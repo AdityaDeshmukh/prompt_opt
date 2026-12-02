@@ -37,6 +37,12 @@ grpo_beta: 0.0 # KL coefficient for grpo (0 = standard KL-free GRPO; skips the r
 # update_steps, which its lagged-ref construction requires.
 grpo_ref_sync_steps: 0
 grpo_ent_coef: 0.0 # entropy bonus for grpo (opt-in; 0 = plain GRPO baseline)
+# Standard-GRPO options (2026-12-02 audit; the defaults reproduce the original loss):
+grpo_kl: "k3"            # 'k3' = DeepSeekMath per-sample estimator; 'full' = exact per-token KL
+grpo_logp_topk: 0        # 0 = full-softmax log-probs; k = renormalize over the top-k sampling support
+grpo_updates: 1          # gradient steps per rollout (>1 = verl/DAPO-style, live clipped ratio)
+grpo_clip_high: 0.2      # upper ratio clip (DAPO clip-higher: 0.28)
+grpo_scale_rewards: true # false = Dr. GRPO (mean-centred advantages, no std division)
 # What the pinned KL anchor IS. 'init' (v3 behaviour) = the policy at init,
 # which with xavier gain 1e-4 is numerically UNIFORM over the 50257-token vocab
 # (entropy at step 0 = 10.824904 = ln(50257)), so beta*KL is an entropy bonus,

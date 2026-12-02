@@ -164,6 +164,20 @@ class ScoreTrainer:
             return batch_log
         loss.backward()
         self.train_op()
+        # grpo_updates > 1: further clipped steps on the SAME rollout (PPO/verl/
+        # DAPO-style); every other algorithm keeps exactly one step per rollout
+        for k in range(getattr(model, 'extra_updates', 0)):
+            loss_k, log_k = model.extra_update()
+            if not torch.isfinite(loss_k):
+                print(f"WARNING: non-finite loss in extra update {k + 1} at step {step}")
+                self.zero_grad_op()
+                break
+            loss_k.backward()
+            self.train_op()
+            if 'loss/clip_frac' not in batch_log and 'clip_frac' in log_k:
+                batch_log['loss/clip_frac_last'] = log_k['clip_frac']
+        if getattr(model, '_rollout', None) is not None:
+            model._rollout = None
         _mem_report("after backward + optimizer step")
         if _MEM_DEBUG and torch.cuda.is_available():
             for d in range(torch.cuda.device_count()):

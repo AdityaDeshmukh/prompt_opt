@@ -8,6 +8,7 @@ from modules import BaseScoreModule
 from scores import BaseScore
 from utils import utils
 from losses import *
+from losses.loss_functions import topk_support_mask, get_per_token_log_prob
 
 _MEM_DEBUG = os.environ.get('MEM_DEBUG', '0') == '1'
 
@@ -109,6 +110,34 @@ class ScoreLossModule(BaseScoreModule):
                   f"[0=fixed anchor]). Use algo=grpo_legacy for pre-2026-07.")
         # ref teacher-forcing is skipped when the loss never reads logits_
         self._needs_ref = not (self.algo == 'grpo' and grpo_beta == 0.0)
+        # Standard-GRPO options (2026-12-02 audit; defaults = original loss):
+        #   grpo_kl          'k3' (DeepSeekMath estimator) | 'full' (exact per-token KL)
+        #   grpo_logp_topk   0 = full-softmax log-probs; k = renormalize over the
+        #                    top-k support tokens were sampled from (consistent
+        #                    with top_k sampling). Alternatively train with top_k=0.
+        #   grpo_updates     gradient steps per rollout (>1: live clipped ratio,
+        #                    as in verl / DAPO); grpo_clip_high = DAPO clip-higher
+        #   grpo_scale_rewards  false = Dr. GRPO (no std normalization)
+        self.grpo_kl: str = str(config.get('grpo_kl', 'k3'))
+        self.grpo_logp_topk: int = int(config.get('grpo_logp_topk', 0) or 0)
+        self.grpo_updates: int = int(config.get('grpo_updates', 1))
+        self.grpo_clip_high: float = float(config.get('grpo_clip_high', 0.2))
+        self.grpo_scale_rewards: bool = bool(config.get('grpo_scale_rewards', True))
+        if self.algo != 'grpo':
+            assert (self.grpo_kl, self.grpo_logp_topk, self.grpo_updates) == ('k3', 0, 1), \
+                "grpo_* options apply to algo=grpo only"
+        assert self.grpo_kl in ('k3', 'full'), self.grpo_kl
+        assert self.grpo_updates >= 1
+        if self.grpo_logp_topk and config.top_k not in (None, 0) \
+                and self.grpo_logp_topk != config.top_k:
+            raise ValueError("grpo_logp_topk must equal the sampler's top_k")
+        # extra (non-first) gradient steps the trainer takes on the cached rollout
+        self.extra_updates: int = self.grpo_updates - 1 if self.algo == 'grpo' else 0
+        self._rollout: Optional[Dict[str, Any]] = None
+        if self.algo == 'grpo':
+            print(f"NOTE: grpo options kl={self.grpo_kl} logp_topk={self.grpo_logp_topk} "
+                  f"updates={self.grpo_updates} clip_high={self.grpo_clip_high} "
+                  f"scale_rewards={self.grpo_scale_rewards} sampler_top_k={config.top_k}")
 
         # grpo_ref_mode: what the pinned KL anchor actually IS.
         #   'init'    (default, and what the v3 campaign ran) = the policy at
@@ -203,6 +232,22 @@ class ScoreLossModule(BaseScoreModule):
                                score_scale=self.score_scale,
                                ent_coef=self.ent_coef,
                                huber_delta=self.huber_delta)
+        if self.algo == 'grpo':
+            support = (topk_support_mask(logits.detach(), output_ids, self.grpo_logp_topk)
+                       if self.grpo_logp_topk else None)
+            loss_kwargs.update(kl_kind=self.grpo_kl, support_mask=support,
+                               clip_high=self.grpo_clip_high,
+                               scale_rewards=self.grpo_scale_rewards)
+            if self.extra_updates > 0:
+                # cache the rollout for the trainer's extra clipped updates; the
+                # behaviour policy's log-probs are fixed now (PPO's pi_old)
+                lp_logits = logits.detach() if support is None else \
+                    logits.detach().masked_fill(~support, float('-inf'))
+                self._rollout = dict(
+                    kwargs={k: (v.detach() if torch.is_tensor(v) and k != 'actions' else v)
+                            for k, v in loss_kwargs.items() if k != 'logits'},
+                    old_log_p=get_per_token_log_prob(logits=lp_logits, actions=output_ids),
+                    tf_batch={**batch, 'sample_ids': output_ids})
         loss, loss_log = loss_func(**loss_kwargs)
 
         utils.add_prefix_to_dict_keys_inplace(
@@ -216,6 +261,17 @@ class ScoreLossModule(BaseScoreModule):
         ])
 
         return loss, loss_log 
+
+    def extra_update(self) -> Tuple[torch.Tensor, Dict[str, Any]]:
+        """Loss for one more clipped GRPO step on the cached rollout (same
+        samples and rewards; fresh policy logits by teacher forcing)."""
+        r = self._rollout
+        assert r is not None, "extra_update() needs a cached rollout"
+        out = self._model.teacher_forcing(lmbda=r['kwargs']['lmbda'], **r['tf_batch'],
+                                          num_repeats=self.num_repeats)
+        loss, loss_log = ALGOS[self.algo](logits=out['sample_logits'].contiguous(),
+                                          old_log_p=r['old_log_p'], **r['kwargs'])
+        return loss, loss_log
 
     def compute_scores(
         self,

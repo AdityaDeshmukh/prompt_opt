@@ -50,13 +50,11 @@ GRID=${EVAL_FULL_GRID:-"[0.0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0
 EXTRA=${EVAL_FULL_EXTRA:-}     # e.g. "max_size=50" for a smoke test
 SUBDIR=${EVAL_FULL_SUBDIR:-test_full}
 
-ALGO=$ARM; ALGO_ARGS=""
-# must match training: ScoreLossModule is built from these even for eval
-if [ "$ARM" = "grpo_ent" ]; then
-    ALGO=grpo; ALGO_ARGS="grpo_beta=0.04 grpo_ref_sync_steps=0 grpo_ent_coef=0.01"
-elif [ "$ARM" = "grpo_baseref" ]; then
-    ALGO=grpo; ALGO_ARGS="grpo_beta=0.04 grpo_ref_sync_steps=0 grpo_ent_coef=0.0 grpo_ref_mode=base_lm"
-fi
+# must match training: ScoreLossModule is built from these even for eval, and
+# an arm's sampler (top_k) is the one its curve is evaluated with. One table
+# for training and evaluation: slurm/grpo_arms.sh.
+source /u/ad11/prompt_opt/slurm/grpo_arms.sh
+read -r ALGO ALGO_ARGS < <(arm_args "$ARM") || { echo "unknown arm $ARM"; exit 1; }
 # Campaign / decode (defaults reproduce the v4 evals exactly). v5 sets
 # EVAL_CAMPAIGN=v5 EVAL_DECODE=sample EVAL_RANDOM_SEED=seed: prompts are then
 # DRAWN from the policy's training sampler, with a different torch seed per
@@ -69,6 +67,7 @@ case "$CAMPAIGN" in
     v5) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;
     v6_*) source /u/ad11/prompt_opt/slurm/tasks.sh
           V5_ARGS="reward_constraint=expectation constraint_kappa=5.0 $(task_args ${CAMPAIGN#v6_})" ;;
+    grpo_screen) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;   # Yelp
 esac
 RUN=${CAMPAIGN}_${ARM}_seed0
 RUN_DIR=/scratch/ad11/prompt_opt/outputs/${CAMPAIGN}/${RUN}
@@ -76,6 +75,15 @@ CKPT=${RUN_DIR}/ckpt/ckpt.step.${STEP}.pth
 ARCHIVE_DIR=/u/ad11/prompt_opt/results/${CAMPAIGN}/${RUN}/${SUBDIR}
 OUT=${RUN_DIR}/${SUBDIR}/output.step.${STEP}.seed${SEED}.json
 mkdir -p "$ARCHIVE_DIR"
+# The Nov-2026 /scratch purge removed every scratch checkpoint. The trainer
+# mirrors the newest one to home (results/<c>/<run>/ckpt.latest.pth); if that is
+# the step asked for, restore it as a link so run_eval names the output by step.
+MIRROR=/u/ad11/prompt_opt/results/${CAMPAIGN}/${RUN}/ckpt.latest.pth
+if [ ! -f "$CKPT" ] && [ -f "$MIRROR" ] && \
+   [ "$(cat /u/ad11/prompt_opt/results/${CAMPAIGN}/${RUN}/ckpt.latest.step 2>/dev/null)" = "$STEP" ]; then
+    mkdir -p "$(dirname "$CKPT")" && ln -sfn "$MIRROR" "$CKPT" \
+        && echo "[$(date)] restored $CKPT -> $MIRROR"
+fi
 [ -f "$CKPT" ] || { echo "[$(date)] missing $CKPT"; exit 1; }
 if [ -f "${ARCHIVE_DIR}/$(basename "$OUT")" ] && [ -z "$EXTRA" ]; then
     echo "[$(date)] already done: ${ARCHIVE_DIR}/$(basename "$OUT")"; exit 0

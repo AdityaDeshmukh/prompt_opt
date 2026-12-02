@@ -1,0 +1,81 @@
+"""Summaries for the GRPO baseline check (2026-12-02 audit).
+
+    python analysis/grpo_check_summary.py argmax   # most-likely-prompt re-eval of the final checkpoints
+    python analysis/grpo_check_summary.py screen   # GRPO screen arms vs the paper's arms on Yelp
+
+argmax: results/<c>/<run>/test_argmax/output.step.<S>.seed0.json (slurm/eval_argmax_<c>.txt)
+        against the sampled-prompt evaluation in results/<c>/full_eval_summary.json.
+        If a GRPO arm gains much more than R-REBEL from argmax decoding, its
+        deficit is probability on poor prompts, i.e. over-regularization.
+screen: results/grpo_screen/grpo_screen_<arm>_seed0/test_full/output.step.<N>.seed0.json at
+        N = 1500, 3000, 4500 against the Yelp (v5) learning-curve evals of the paper's four
+        arms at the same steps (one evaluation seed each, prompts sampled from each
+        arm's own training sampler).
+Writes results/grpo_check_<mode>.json and prints a table.
+"""
+import json, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import full_eval as fe  # noqa: E402
+
+ROOT = fe.ROOT
+PAPER_ARMS = ["rrebel_l1_std", "rrebel_huber_std", "grpo_ent", "grpo_baseref"]
+CAMPAIGNS = ["v5", "v6_paradetox", "v6_formality", "v6_shakespeare_xu"]
+
+
+def summarize(path):
+    m = fe.metrics(fe.seed_avg([fe.load(path)]))
+    return {k: float(m[k]) for k in ("hv", "calib", "sbind", "content", "sentiment")}
+
+
+def argmax():
+    out = {}
+    for c in CAMPAIGNS:
+        S = json.load(open(os.path.join(ROOT, "results", c, "full_eval_summary.json")))
+        for a in PAPER_ARMS:
+            run = os.path.join(ROOT, "results", c, f"{c}_{a}_seed0")
+            step = open(os.path.join(run, "ckpt.latest.step")).read().strip()
+            p = os.path.join(run, "test_argmax", f"output.step.{step}.seed0.json")
+            if not os.path.exists(p):
+                print(f"missing {p}"); continue
+            am = summarize(p)
+            out[f"{c}/{a}"] = {"step": int(step), "argmax": am,
+                               "sampled_hv": S["arms"][a]["hv"]["point"],
+                               "sampled_calib": S["arms"][a]["calib"]["point"]}
+    print(f"{'campaign/arm':42s} {'HV sampled':>10s} {'HV argmax':>10s} {'gain':>6s}   Cal s/a")
+    for k, v in out.items():
+        print(f"{k:42s} {v['sampled_hv']:10.1f} {v['argmax']['hv']:10.1f} "
+              f"{v['argmax']['hv'] - v['sampled_hv']:+6.1f}   {v['sampled_calib']:.1f}/{v['argmax']['calib']:.1f}")
+    return out
+
+
+def screen():
+    source = __import__("subprocess").run(
+        ["bash", "-c", "source slurm/grpo_arms.sh; echo ${GS_ARMS[@]}"],
+        cwd=ROOT, capture_output=True, text=True).stdout.split()
+    rows = {}
+    for a in PAPER_ARMS:
+        rows[a] = {}
+        for st in (1500, 3000, 4500):
+            p = os.path.join(ROOT, "results", "v5", f"v5_{a}_seed0", "test_full", f"output.step.{st}.seed0.json")
+            if os.path.exists(p):
+                rows[a][st] = summarize(p)
+    for a in source:
+        rows[a] = {}
+        for st in (1500, 3000, 4500):
+            p = os.path.join(ROOT, "results", "grpo_screen", f"grpo_screen_{a}_seed0", "test_full",
+                             f"output.step.{st}.seed0.json")
+            if os.path.exists(p):
+                rows[a][st] = summarize(p)
+    print(f"{'arm':20s} " + " ".join(f"{'HV@' + str(s):>9s}" for s in (1500, 3000, 4500)) + "   Cal@4500")
+    for a, r in rows.items():
+        cells = " ".join(f"{r[s]['hv']:9.1f}" if s in r else f"{'-':>9s}" for s in (1500, 3000, 4500))
+        cal = f"{r[4500]['calib']:.1f}" if 4500 in r else "-"
+        print(f"{a:20s} {cells}   {cal}")
+    return rows
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "screen"
+    res = {"argmax": argmax, "screen": screen}[mode]()
+    json.dump(res, open(os.path.join(ROOT, "results", f"grpo_check_{mode}.json"), "w"), indent=1)
