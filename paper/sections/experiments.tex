@@ -134,13 +134,13 @@ $\vGentHV$ and $\vGbaseHV$ for GRPO.
 
 Drawing groups exactly as in training from per-sample-floor checkpoints
 ($40$ test sources $\times$ $10$ floors; Appendix~\ref{app:scale}), the in-group
-reward standard deviation varies by a factor of $\sRangeQ$ between its 5th and
+reward standard deviation varies by a factor of \sRangeQ{} between its 5th and
 95th percentiles, systematically with the floor (median $\sSigMaxFin$ at
 intermediate floors, $\sSigNinetyFin$ at $\tau=90$). Applying
 Proposition~\ref{prop:trust} group by group with $\beta=0.5$, the unstandardized
-target would move $\sPlainStuck$ of groups by less than $0.01$ nats and bring
-$\sPlainCollapse$ within $0.27$ nats of a point mass; the standardized target
-leaves $\sStdStuck$ unmoved, with a median radius of $\sStdMedKL$ nats. This
+target would move \sPlainStuck{} of groups by less than $0.01$ nats and bring
+\sPlainCollapse{} within $0.27$ nats of a point mass; the standardized target
+leaves \sStdStuck{} unmoved, with a median radius of \sStdMedKL{} nats. This
 measures the problem rather than ablating the method, since every \rrebel{} run
 uses standardization.
 

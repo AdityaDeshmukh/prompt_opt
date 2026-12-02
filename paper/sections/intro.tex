@@ -18,7 +18,7 @@ Conditioning creates two problems that do not arise for a single operating
 point. First, \emph{the reward's scale depends on the conditioning input}. Under a
 tight floor few rewrites are feasible and prompts' rewards differ by fractions
 of a point; under a loose floor they differ by tens of points. We measure the
-within-group reward spread varying by a factor of $\sRangeQ$ across contexts
+within-group reward spread varying by a factor of \sRangeQ{} across contexts
 that share one set of parameters. Any method with a single temperature, KL
 weight or step size then freezes some floors and collapses others onto one
 prompt, and a collapsed policy ignores its conditioning input. Second, \emph{the
