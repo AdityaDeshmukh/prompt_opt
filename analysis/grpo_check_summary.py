@@ -46,6 +46,27 @@ def argmax():
     for k, v in out.items():
         print(f"{k:42s} {v['sampled_hv']:10.1f} {v['argmax']['hv']:10.1f} "
               f"{v['argmax']['hv'] - v['sampled_hv']:+6.1f}   {v['sampled_calib']:.1f}/{v['argmax']['calib']:.1f}")
+    # Paired bootstrap over test sources, argmax vs argmax: better R-REBEL arm minus better GRPO arm.
+    print(f"\n{'campaign':20s} {'R-REBEL arm':18s} {'GRPO arm':14s} {'HV diff':>8s}  95% CI")
+    out["paired"] = {}
+    for c in CAMPAIGNS:
+        A = {}
+        for a in PAPER_ARMS:
+            if f"{c}/{a}" in out:
+                A[a] = fe.seed_avg([fe.load(os.path.join(ROOT, "results", c, f"{c}_{a}_seed0", "test_argmax",
+                                                         f"output.step.{out[f'{c}/{a}']['step']}.seed0.json"))])
+        r = max((a for a in A if a.startswith("rrebel")), key=lambda a: out[f"{c}/{a}"]["argmax"]["hv"])
+        g = max((a for a in A if a.startswith("grpo")), key=lambda a: out[f"{c}/{a}"]["argmax"]["hv"])
+        n = A[r]["content"].shape[1]
+        rng = np.random.default_rng(0)
+        d = []
+        for _ in range(fe.B):
+            idx = rng.integers(0, n, n)
+            d.append(fe.metrics(A[r], idx)["hv"] - fe.metrics(A[g], idx)["hv"])
+        pt = out[f"{c}/{r}"]["argmax"]["hv"] - out[f"{c}/{g}"]["argmax"]["hv"]
+        lo, hi = np.percentile(d, [2.5, 97.5])
+        out["paired"][c] = {"rrebel": r, "grpo": g, "diff": pt, "lo": float(lo), "hi": float(hi)}
+        print(f"{c:20s} {r:18s} {g:14s} {pt:+8.1f}  [{lo:+.1f}, {hi:+.1f}]")
     return out
 
 
