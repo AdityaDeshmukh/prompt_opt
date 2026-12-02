@@ -1,0 +1,52 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Prompt optimization.}
+RLPrompt~\citep{deng2022rlprompt} trains a policy to emit discrete prompts for a
+frozen model, including for Yelp style transfer; TEMPERA~\citep{zhang2023tempera}
+edits prompts with RL; APE~\citep{zhou2023ape} and OPRO~\citep{yang2024opro}
+search prompts with an LLM; and prompting for style transfer has been studied
+directly~\citep{reif2022recipe,suzgun2022promptrerank}. For several objectives,
+ParetoPrompt~\citep{zhao2025pareto} trains a prompt policy from dominance-based
+preferences to cover a Pareto front, other work returns prompts for different
+weightings~\citep{menchacaresendiz2025mopo} or finds Pareto-optimal and
+constraint-satisfying prompts with bandits~\citep{li2026bandits}, and
+CAPO~\citep{dong2026capo} optimizes prompts under constraints with a primal--dual
+method. We learn one policy conditioned on a constraint level and study how the
+optimizer and the form of the constraint shape the resulting curve.
+
+\paragraph{Multi-objective and constrained policies.}
+Steerable language models interpolate weights of models tuned on different
+rewards~\citep{rame2023rewardedsoups,jang2023personalizedsoups}, condition on
+preference weights~\citep{yang2024ric,wang2024clp,zhong2024panacea}, or extend
+preference optimization to several objectives~\citep{zhou2024modpo}; beyond
+language, conditioned and hyper-networks learn whole Pareto
+fronts~\citep{dosovitskiy2020yoto,navon2021pareto,abels2019dynamic,yang2019morl,hayes2022morl}.
+These mostly use linear scalarization; we condition on the level of an
+$\varepsilon$-constraint~\citep{haimes1971epsilon}. Constrained
+RL~\citep{altman1999cmdp} uses Lagrangian
+methods~\citep{achiam2017cpo,tessler2019rcpo,stooke2020pid,dai2024saferlhf}; our
+multiplier is a PID Lagrangian's proportional term~\citep{stooke2020pid}
+estimated per group, and chance constraints~\citep{chow2018riskconstrained} fit
+the per-rewrite guarantee of Section~\ref{sec:exp-cost}.
+
+\paragraph{Policy optimization for language models.}
+GRPO~\citep{shao2024deepseekmath} standardizes rewards within groups, building on
+PPO and REINFORCE with group baselines~\citep{schulman2017ppo,ahmadian2024rloo};
+DAPO~\citep{yu2025dapo} and Dr.~GRPO~\citep{liu2025drgrpo} revise its clipping,
+aggregation and normalization. Dividing by the in-group standard deviation is
+contested: \citet{liu2025drgrpo} argue it biases training toward low-variance
+prompts, \citet{hu2025reinforcepp} normalize over the batch instead, and other
+work compares the variants~\citep{liu2026tricks,mroueh2026grpo}.
+Theorem~\ref{thm:consistency} makes the effect precise, as a per-context
+temperature, and shows when it is wanted: if scale differences across contexts
+are created by the conditioning input, equal progress in every context is what
+the tradeoff curve requires. Regression-based methods start from the closed-form
+KL-regularized optimum: RWR and AWR~\citep{peters2007rwr,peng2019awr}, DPO and
+IPO~\citep{rafailov2023dpo,azar2024ipo}, REBEL~\citep{gao2024rebel} and its
+extensions~\citep{gao2025refuel,brantley2025apo,matrenok2025qrpo}. \rrebel{} is
+robust in the sense of M-estimation, bounding the influence of noisy reward
+differences, whereas distributionally robust REBEL~\citep{sahu2025drorebel} guards
+against shifts in the preference distribution. Our analysis of the lagged
+reference follows mirror-descent views of policy
+optimization~\citep{geist2019regularized,tomar2022mdpo}.

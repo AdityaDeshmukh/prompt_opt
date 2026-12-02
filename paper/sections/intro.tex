@@ -1,91 +1,80 @@
 \section{Introduction}
 \label{sec:intro}
 
-Most reinforcement learning for language models optimizes a single scalar
-reward and returns a single policy. Many real objectives are not like that. In
-attribute-controlled rewriting, a system must satisfy two objectives in tension
---- change the attribute, preserve the meaning --- and the useful artifact is
-not one operating point but the whole tradeoff curve, so that a downstream user
-can choose where on it to sit. Training one policy per point is wasteful and
-gives no guarantee that the points are mutually consistent.
+Many generation tasks trade one objective against another. A style-transfer
+system should give a text the target attribute (positive sentiment, a
+non-toxic tone, a formal or archaic register) while preserving what it says,
+and different users want different compromises. The useful output is the whole
+tradeoff curve. Rather than train one model per point, one can amortize: train
+a single policy conditioned on the desired operating point and trace the curve
+by varying that input~\citep{dosovitskiy2020yoto,navon2021pareto,wang2024clp}.
+We study this in discrete prompt optimization~\citep{deng2022rlprompt}, where a
+small policy writes a short prompt that steers a frozen language model. The
+policy is conditioned on a content floor $\tau$ and should return, for every
+$\tau$, the prompt that maximizes the target style while preserving at least
+$\tau$ points of content.
 
-We study this in the prompt-optimization setting~\citep{deng2022rlprompt}, where the trainable object is
-a short discrete prompt that steers a \emph{frozen} task language model. Our
-policy is conditioned on a scalar $\lmb$ that indexes how tightly content
-preservation is required, so a single trained policy traces the entire
-content-versus-sentiment curve by varying its conditioning input at test time.
-This makes exploration unusually load-bearing: a policy that collapses onto one
-prompt is not merely suboptimal, it becomes $\lmb$-independent and collapses the
-curve to a point.
+Conditioning creates two problems that do not arise for a single operating
+point. First, \emph{the reward's scale depends on the conditioning input}. Under a
+tight floor few rewrites are feasible and prompts' rewards differ by fractions
+of a point; under a loose floor they differ by tens of points. We measure the
+within-group reward spread varying by a factor of $\sRangeQ$ across contexts
+that share one set of parameters. Any method with a single temperature, KL
+weight or step size then freezes some floors and collapses others onto one
+prompt, and a collapsed policy ignores its conditioning input. Second, \emph{the
+constraint must match the curve}. The curve plots expected content against
+expected style, but the obvious reward, a floor on every rewrite, weights style
+by the probability of meeting the floor; with a policy that settles on a few
+prompts, it maps many floors to one point, far from the floors themselves.
 
-That observation motivates the algorithm we study. GRPO~\citep{shao2024deepseekmath}, the default choice for
-this kind of problem, estimates a group-relative advantage and ascends it inside
-a clipped trust region. But in a pipeline that takes one gradient update per
-batch of rollouts --- as prompt optimization naturally does, because rollouts
-are expensive and the policy is small --- the importance ratio is identically
-one in value and the clip is provably inert, leaving the KL penalty as the objective's
-only regularizer, and leaving its unconstrained optimum a deterministic policy.
-\rrebel{}, a robust extension of REBEL~\citep{gao2024rebel}, instead treats
-improvement as regression: it fits the $\beta$-scaled
-log-ratio difference of two sampled prompts to their observed reward difference,
-under a \emph{robust} discrepancy, with rewards standardized within each group.
-Why this works, and when it should, has so far been argued informally. We give
-it a theory in the style of DPO~\citep{rafailov2023dpo}, which says what the
-objective converges to and what each design choice buys. The theory also
-predicts the regime where group standardization matters: one in which the
-reward's scale varies enormously across the contexts a single policy must
-serve. We measure that this multi-objective problem is squarely in that
-regime.
+We address the first problem with \rrebel{}, a robust, standardized extension of
+REBEL~\citep{gao2024rebel}: for each context it samples a group of prompts,
+standardizes their rewards within the group, and regresses the difference of
+scaled log-probability ratios of every pair onto their standardized reward
+difference under a robust loss, against a periodically refreshed reference. We
+address the second with a floor on the policy's \emph{expected} content, whose
+gradient is a per-prompt Lagrangian reward with a multiplier estimated from
+each group.
 
-A second question is which reward the curve calls for. The curve plots
-\emph{expected} content against \emph{expected} sentiment, one point per floor.
-The obvious reward, used in our earlier campaigns, instead applies the floor to
-each sampled rewrite. We show that this mismatch has visible consequences:
-each floor's point lands far from $\mathbb{E}[c] = \tau$, and with a policy that
-has settled on a few prompts, many floors land on the same point. A floor on
-the policy's expected content, imposed through a quadratic penalty, removes
-both problems in theory and in practice. It also exposes the limits of the
-expected-value curve itself. The cheapest way to deliver intermediate expected
-content is a mixture of verbatim copies and unrelated positive sentences, and
-the trained policies find it.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{multitask_frontiers.pdf}
+\caption{Tradeoff curves traced by one floor-conditioned prompt policy per
+method on four rewriting tasks ($500$ test sources each). Each marker is one
+floor $\tau\in\{0,5,\dots,95\}$: expected content (BERTScore against the
+source) and expected target-style score of the rewrites; up and to the right is
+better. $\times$: the unchanged source. $\star$: human rewrites (none exist for
+Formality).}
+\label{fig:teaser}
+\end{figure}
 
 \paragraph{Contributions.}
-\begin{itemize}\itemsep2pt
-  \item A $\lmb$-conditioned prompt policy for multi-objective controlled
-        rewriting, and a reward that matches its tradeoff curve: a floor on the
-        policy's expected content, implemented as a per-rollout Lagrangian
-        reward whose multiplier is estimated from each group of samples
-        (Section~\ref{sec:setup}).
-  \item A theory of \rrebel{}-std (Section~\ref{sec:theory}). Its population
-        minimizer is a KL-regularized optimum for any discrepancy and any
-        full-support sampler, with group standardization turning one global
-        temperature into a per-context one. Consequently every context gets the
-        same trust-region radius, and a lagged reference performs mirror ascent
-        with standardized steps. Pairwise differencing symmetrizes reward
-        noise, so robust discrepancies do not bias the target. GRPO without a KL
-        term is the special case of \rrebel{}-$\ell_2$-std with lag one. For the
-        constraint, we show why a per-sample floor clusters the curve, that the
-        expectation floor's optimum puts every binding floor on the line
-        $\mathbb{E}[c] = \tau$, and that \rrebel{}'s fixed point under the new
-        reward falls short of it only by the frontier's slope over the penalty
-        weight. Every statement is proved and checked numerically.
-  \item A held-out test-split evaluation of the full tradeoff curve for two
-        \rrebel{} and two GRPO variants (Section~\ref{sec:results}):
-        $\wNsent$ sentences, $\wNlam$ floors, five evaluation seeds, and paired
-        bootstrap intervals. \rrebel{} with a Huber discrepancy has the best
-        curve (hypervolume $\wHuberHV$ against $\wGentHV$), tracks the floor
-        to within $\wHuberCalib$ points on average, and has $\wHuberDistinct$
-        distinct points among $\wNlam$ floors.
-  \item A measurement of what the expectation floor costs
-        (Section~\ref{sec:res-cost}). At the middle floors, rewrites become
-        bimodal, split between copies and unrelated positive sentences, and the
-        share of rewrites that are both positive and above the floor halves
-        for Huber-std, from $\exFourHuberSuccess\%$ to $\exFiveHuberSuccess\%$.
-  \item A diagnosis of the per-sample floor on the same four arms
-        (Section~\ref{sec:res-diagnosis}). The trained policies are lookup tables
-        of a few prompts whose switch points are set by feasibility, and the
-        late-training regression of one arm is explained by its copy prompt
-        taking over ever lower floors. The diagnosis also shows that a GRPO
-        baseline anchored to the pretrained backbone is the weakest arm under
-        either reward.
+\begin{itemize}[itemsep=1pt,topsep=2pt,leftmargin=1.2em]
+  \item \textbf{Theory} (Section~\ref{sec:theory}). For any discrepancy and any
+        full-support sampler, \rrebel{}'s minimizer is the KL-regularized optimum
+        at a per-context temperature, so every update is a trust-region step of
+        the same radius in every context. For finite groups the target is a
+        Gibbs policy on a bounded, rank-preserving transform of the reward. With
+        exact updates this gives a convergence rate that is the same in every
+        context, while unstandardized regression pays the ratio of reward scales.
+        Robust losses stay unbiased under noisy rewards, and single-update GRPO
+        without a KL term is the special case with lag one.
+  \item \textbf{A constraint that matches the curve} (Sections~\ref{sec:setup},
+        \ref{sec:th-constraint}). We show why a per-sample floor clusters the
+        curve and that our Lagrangian reward converges to the
+        $\varepsilon$-constraint optimum up to the frontier's slope over the
+        penalty weight.
+  \item \textbf{Experiments} (Section~\ref{sec:experiments}). On sentiment,
+        detoxification, formality and Shakespearean style, one \rrebel{}
+        configuration improves the curve's hypervolume over the stronger of two
+        GRPO baselines on every task, by $\mtFormalHuberGapHV$ to
+        $\mtDetoxHuberGapHV$ points (paired $95\%$ intervals exclude zero;
+        Figure~\ref{fig:teaser}). The expectation floor cuts the mean distance
+        between expected content and the floor from $\vHuberCalib$ to
+        $\wHuberCalib$ points on Yelp.
+  \item \textbf{A failure mode of expected-value curves}
+        (Section~\ref{sec:exp-cost}). The trained policies meet intermediate
+        floors by having the task model either copy the source or write an
+        unrelated sentence in the target style; only $\exFiveHuberSuccess\%$ of
+        rewrites are in the target style and above their floor.
 \end{itemize}

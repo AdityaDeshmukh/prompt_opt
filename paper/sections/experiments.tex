@@ -1,118 +1,176 @@
-\section{Experimental setup}
-\label{sec:setup-exp}
+\section{Experiments}
+\label{sec:experiments}
 
-\paragraph{Task and data.}
-Yelp sentiment transfer in the negative-to-positive direction. Content is
-BERTScore~\citep{zhang2020bertscore} against the source (\texttt{roberta-large});
-sentiment is a \texttt{bert-base-uncased} classifier fine-tuned on Yelp. Both
-are on a $0$--$100$ scale.
+\subsection{Setup}
+\label{sec:exp-setup}
 
-\paragraph{Models.}
-The policy is a \texttt{distilgpt2} backbone with a trained MLP adaptor head
-(hidden width $2048$). It reads the source sentence and the scalar $\lmb$ and
-emits a fixed-length $L=5$ token prompt. The head is initialized with
-Xavier-uniform weights at gain $10^{-4}$, which drives its output logits to
-zero, so \textbf{the initial prompt distribution is numerically uniform over
-the full $50{,}257$-token vocabulary}: the measured policy entropy at step $0$
-is $10.824904$ against $\ln 50257 = 10.824905$. This matters for GRPO and is
-revisited in Section~\ref{sec:algos-caveat}. The task model is
-\texttt{gpt2-xl}, \textbf{frozen} and inference-only in \texttt{bfloat16},
-served through vLLM with top-$k=10$ sampling. Only the adaptor is trained.
+\paragraph{Tasks.}
+Content is BERTScore F1~\citep{zhang2020bertscore} between rewrite and source;
+style is a classifier's target-class probability. \textbf{Yelp}: negative to
+positive reviews~\citep{shen2017style}, with the test set and human rewrites of
+\citet{li2018delete} and a BERT sentiment classifier as in
+\citet{deng2022rlprompt}. \textbf{ParaDetox}: toxic to neutral
+comments~\citep{logacheva2022paradetox}, with the RoBERTa toxicity classifier
+released with that dataset. \textbf{Formality}: informal to formal sentences
+from \citet{pavlick2016formality}, with a RoBERTa formality
+ranker~\citep{babakov2023formality}. \textbf{Shakespeare}: modern to
+Shakespearean English~\citep{xu2012shakespeare}, standard play split, with a BERT
+classifier we trained on the training plays ($92.4\%$ test accuracy). Each test
+set has $500$ sources (Appendix~\ref{app:setup}).
 
-\paragraph{Training.}
-$12{,}000$ steps with a batch of $B=15$ sources and $\Ggrp=16$ prompts per
-source. That is $240$ scored prompt--source rows per step, each scored with
-$N=50$ task-model samples. The optimizer is Adam at learning rate $10^{-4}$
-with gradient-norm clipping at $10$, and $\lmb \sim \mathcal{U}[0,1)$ is
-redrawn per source per step. Training prompts are sampled from the policy with
-top-$k=200$. \rrebel{} uses $\beta = 0.5$ and refreshes its reference every
-$150$ steps. Both GRPO arms use $\beta_{\mathrm{KL}} = 0.04$ with a pinned
-reference. The two $\beta$s are not comparable quantities: one is a regression
-scale in Eq.~\eqref{eq:logratio}, the other a KL coefficient in
-Eq.~\eqref{eq:grpo}.
+\paragraph{Models, training and methods.}
+The policy is \texttt{distilgpt2}~\citep{sanh2019distilbert} with an MLP head that
+reads the source and $\lmb$ and emits $L=5$ tokens; the task model is GPT-2
+XL~\citep{radford2019gpt2}, frozen. Each run takes $12{,}000$ steps of $B=15$
+sources, $\Ggrp=16$ prompts per source and $N=50$ rewrites per prompt, with
+Adam~\citep{kingma2015adam} at learning rate $10^{-4}$, the expectation floor
+($\nu=5$) and one gradient step per batch for every method. \rrebel{} uses
+$\beta=0.5$, $K=150$, and the Huber or $\ell_1$ loss. We compare two GRPO
+configurations with the KL weight $\beta_{\mathrm{KL}}=0.04$
+of~\citet{shao2024deepseekmath} and a reference fixed for the whole run.
+\emph{GRPO + entropy} anchors to the initial policy, which is numerically uniform
+over the vocabulary (so the KL term is itself an entropy bonus), and adds an
+entropy bonus of $0.01$; it was the strongest GRPO configuration in preliminary
+runs. \emph{GRPO, base-LM reference} anchors to the pretrained backbone's
+next-token distribution, the analogue of RLHF's KL-to-SFT
+anchor~\citep{ouyang2022instructgpt} (Appendix~\ref{app:grpo}).
 
-\paragraph{Arms and campaigns.}
-Four arms, one training seed each, all trained to $12{,}000$ steps:
-\rrebel{} $\ell_1$-std, \rrebel{} Huber-std, GRPO + entropy
-($\alpha_H = 0.01$, uniform anchor), and GRPO with a base-LM reference
-(Section~\ref{sec:algos-caveat}). The \textbf{main campaign (v5)} trains them
-with Reward~II, the floor on expected content (Eq.~\ref{eq:reward-exp}, $\nu =
-5$). The \textbf{comparison campaign (v4)} trained the same four arms with
-Reward~I, the floor on every sample (Eq.~\ref{eq:reward}). Code,
-hyperparameters, budget and scheduling are otherwise identical, so the
-comparison isolates the reward. Because each campaign has a single training
-seed per arm, training-seed variation comes from an earlier three-seed campaign
-(v3), which used Reward~I and the same code, hyperparameters and step budget
-(Section~\ref{sec:seed-replication}).
+\paragraph{Evaluation.}
+For each test source and floor $\tau\in\{0,5,\dots,95\}$ we sample one prompt,
+score it with $50$ rewrites, and average over sources (Eq.~\ref{eq:curve}), with
+five evaluation seeds at the final checkpoint. We report the
+\emph{hypervolume} (HV) dominated by the $20$ points, as a percentage of the
+$100\times100$ box~\citep{zitzler1999hypervolume}, and the \emph{calibration error}
+(Cal.), the mean of $|\E[c\mid\tau]-\tau|$ over the binding floors $\tau=30$--$90$.
+Intervals are $95\%$ bootstraps over test sources, paired across methods. Each
+(method, task) pair is one training run, so intervals do not cover
+training-seed variation (Section~\ref{sec:conclusion}).
 
-\paragraph{Evaluation protocol.}
-All v4 and v5 numbers are on the \textbf{held-out Yelp test split ($500$
-sentences)}, evaluated after training. We sweep $\lmb$ over the $20$-point grid
-$\{0, 0.05, \dots, 0.95\}$ (every point lies inside the training range). For
-each $(x,\lmb)$ the policy supplies one prompt, which is scored by averaging
-$N = 50$ task-model samples, and we report expected content
-$\mathbb{E}[c\mid\tau]$ and expected sentiment $\mathbb{E}[s\mid\tau]$ as in
-Eq.~\eqref{eq:curve}. Scorers run in \texttt{float32}.
-\emph{How the prompt is chosen} differs between the campaigns. In v5 it is
-\textbf{sampled from the policy}, with the training sampler (top-$k = 200$), so
-that averaging over sentences estimates the expectation over prompts that
-Eq.~\eqref{eq:curve} and Proposition~\ref{prop:eps} call for. In v4 it came
-from the codebase's legacy decoder. That decoder is labelled greedy but in fact
-samples each token from the top three, which for these peaked policies returns
-the most likely prompt almost always (Section~\ref{sec:res-diagnosis}).
-We repeat the final-checkpoint evaluation with \textbf{five seeds}, averaging
-over seeds first and then over sentences. In v5 each seed redraws both the
-prompts and the task model's samples. In v4 the prompt sampler had a fixed
-seed, so prompts were identical across seeds on a given GPU model and differed
-across GPU models only through the random stream. At v4's final checkpoint,
-each arm's mean reward varies across seeds by at most \vSeedRangeMax{} points
-(standard deviation at most \vSeedSDmax). For comparison, re-running a
-$10$-sentence development evaluation moved its score by $1.1$ points.
-\textbf{Confidence intervals} are $95\%$ percentile bootstraps over test
-sentences ($2{,}000$ resamples). The same resampled sentences are used for
-every arm, so differences between arms are \emph{paired}. Resampling
-seed-averaged per-sentence values captures sentence-to-sentence variation as
-well as the residual randomness of prompts and task-model samples, because the
-latter is independent per sentence.
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Test-set hypervolume (HV, higher is better) and calibration error (Cal.,
+lower is better) of each method's curve, averaged over five evaluation seeds.
+Last row: paired difference between \rrebel{} Huber-std and the better GRPO
+configuration of each task, with a $95\%$ interval for HV. Intervals for every
+entry are in Appendix~\ref{app:results}.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{\input{tables/multitask_main}}
+\end{table}
 
-\paragraph{Metrics.}
-Besides the curve itself, we summarize each arm by:
-\begin{itemize}[itemsep=1pt,topsep=2pt]
-  \item \emph{hypervolume}: the area dominated by the $20$ points in the
-        (content, sentiment) plane, with reference point $(0,0)$, as a
-        percentage of the $100\times100$ box. This is the standard scalar
-        summary of a tradeoff curve, and it depends on neither reward;
-  \item \emph{calibration}: the mean of $|\mathbb{E}[c\mid\tau] - \tau|$, and
-        the mean shortfall $(\tau - \mathbb{E}[c\mid\tau])_+$, over the
-        \emph{binding} floors $\tau = 30$--$90$. These lie above every arm's
-        unconstrained content and below the copy prompts' ceiling;
-  \item \emph{distinct points}: the number of floors whose point does not
-        coincide, within $2$ points, with the previous floor's. This is a
-        direct measure of clustering;
-  \item \emph{prompts per $\tau$}: the median, over the grid, of the number of
-        distinct prompts the policy emits across the $500$ test sentences;
-  \item \emph{per-sample reward}: Reward~I averaged over sentences and floors,
-        the training objective of v4. For v5 it is reported for reference only.
-\end{itemize}
+\subsection{Main results}
+\label{sec:exp-main}
 
-\paragraph{Test-split learning curves.}
-Each arm's checkpoints every $1{,}500$ steps are evaluated with the same
-protocol (one seed), giving matched test-split learning curves.
+\paragraph{\rrebel{} traces better curves on every task.}
+\rrebel{} with the Huber loss has the highest hypervolume on three tasks and beats
+both GRPO configurations on all four (Table~\ref{tab:main}), by
+$\mtYelpHuberGapHV$ points on Yelp, $\mtDetoxHuberGapHV$ on ParaDetox,
+$\mtFormalHuberGapHV$ on Formality and $\mtShakeHuberGapHV$ on Shakespeare, with
+every paired interval excluding zero. The gain spans the curve
+(Figure~\ref{fig:teaser}): on Yelp, ParaDetox and Shakespeare, Huber-std's curve
+lies above both GRPO curves at every content level they reach, when adjacent
+operating points may be mixed. It is also present early: Huber-std's test
+hypervolume exceeds GRPO + entropy's at every checkpoint from step
+$\wLcHVLeadFrom$ (Yelp), $\toxLcHVLeadFrom$ (ParaDetox), $\frmLcHVLeadFrom$
+(Formality) and $\shkLcHVLeadFrom$ (Shakespeare) on (Figure~\ref{fig:learning}).
+The $\ell_1$ variant is best on Formality and close to Huber on Yelp and
+Shakespeare, but on ParaDetox its policy stays diffuse (a median of
+$\toxLonePrompts$ distinct prompts across the $500$ sources at a floor, against
+$\toxHuberPrompts$ for Huber) and falls below one GRPO configuration. We
+recommend the Huber loss, whose advantage interpolates between ranks and
+standardized rewards (Proposition~\ref{prop:firstorder}).
 
-\paragraph{Supporting campaign (v3): training-seed replication on a small dev set.}
-The earlier campaign trained five arms $\times$ three seeds with the same code
-and budget. Its in-training evaluation ran on the \textbf{development split
-capped at $10$ sentences}, a speed hack in the data loader, and its checkpoints
-were later lost to a filesystem purge. Its scores survive only as the
-experiment tracker's scalar history (Section~\ref{sec:provenance}). These are
-$10$-sentence dev numbers, not test numbers. We use them only for what v4 and v5
-cannot provide, namely the spread across \emph{training} seeds.
+\paragraph{GRPO policies stay diffuse.}
+At $\tau=0$, where only style matters, Huber-std reaches a Yelp sentiment of
+$\wHuberSenZero$, against $\wGentSenZero$ and $\wGbaseSenZero$ for the GRPO
+configurations, which spread their mass over many more prompts (a median of
+$\wGentPrompts$ and $\wGbasePrompts$ per floor, against $\wHuberPrompts$). Since
+the curve is evaluated by sampling, mass on poor prompts costs style at every
+floor. This is what the theory predicts: GRPO's fixed advantage is held back only
+by its KL term, which toward a near-uniform anchor favors entropy, while
+\rrebel{} concentrates by one bounded trust region per window
+(Proposition~\ref{prop:mirror}).
 
-\paragraph{Compute.}
-Each run occupies one GPU ($\ge\!40$\,GB, natively bf16) and runs as a chain of
-$4$-hour scheduler cycles, each resuming from the most recent checkpoint. Step
-time is $17$\,s on an H100 and $27$--$44$\,s on L40S/A100/RTX~A6000.
-Generation by the frozen task model accounts for $97.6\%$ of step time; content
-and sentiment scoring together take $2.3\%$, and the policy update under
-$0.4\%$. A full $20$-point test evaluation takes $10$--$40$ minutes depending on
-the GPU.
+\paragraph{The expectation floor gives calibrated curves.}
+For every method and task the calibration error is between $\mtShakeLoneCalib$
+and $\mtFormalGbaseCalib$ points, except GRPO with the base-LM reference on
+ParaDetox ($\mtDetoxGbaseCalib$), which cannot reach the highest floors; Huber-std
+is better calibrated than the stronger GRPO configuration on every task.
+
+\subsection{Effect of the constraint form}
+\label{sec:exp-constraint}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{compare_v4_v5.pdf}
+\caption{$\E[c\mid\tau]-\tau$ for the four methods trained on Yelp with the
+per-sample floor (left) and the expectation floor (right); shaded: binding
+floors. Under the per-sample floor, points alternate between large surpluses
+and deficits and consecutive floors coincide.}
+\label{fig:compare}
+\end{figure}
+
+We retrained all four methods on Yelp with the per-sample floor, changing
+nothing else.\footnote{Those policies were evaluated with a near-greedy decoder,
+which for these peaked policies returns the most likely prompt almost always;
+the comparison does not hinge on this (Appendix~\ref{app:diagnosis}).} Under the
+per-sample floor (Figure~\ref{fig:compare}), points alternate between surpluses
+of up to $\vGapAllMax$ content points and deficits of up to $\vGapAllMinAbs$;
+Huber-std's calibration error is $\vHuberCalib$ against $\wHuberCalib$, its $20$
+floors give $\vHuberDistinct$ distinct points against $\wHuberDistinct$, and its
+hypervolume is $\vHuberHV$ against $\wHuberHV$. The mechanism is that of
+Section~\ref{sec:th-constraint}: the per-sample-floor policies are
+near-deterministic lookup tables of a few prompts (Huber-std switches prompt only
+$\dgHuberSwitches$ times over a fine grid of $\lmb$), and the reward keeps the most
+positive prompt until only $\dgFirstOutLo$--$\dgFirstOutHi\%$ of its rewrites meet
+the floor (Appendix~\ref{app:diagnosis}). The ranking of methods is unchanged:
+under the per-sample floor Huber-std's hypervolume is $\vHuberHV$, against
+$\vGentHV$ and $\vGbaseHV$ for GRPO.
+
+\subsection{How much the reward scale varies}
+\label{sec:exp-scale}
+
+Drawing groups exactly as in training from per-sample-floor checkpoints
+($40$ test sources $\times$ $10$ floors; Appendix~\ref{app:scale}), the in-group
+reward standard deviation varies by a factor of $\sRangeQ$ between its 5th and
+95th percentiles, systematically with the floor (median $\sSigMaxFin$ at
+intermediate floors, $\sSigNinetyFin$ at $\tau=90$). Applying
+Proposition~\ref{prop:trust} group by group with $\beta=0.5$, the unstandardized
+target would move $\sPlainStuck$ of groups by less than $0.01$ nats and bring
+$\sPlainCollapse$ within $0.27$ nats of a point mass; the standardized target
+leaves $\sStdStuck$ unmoved, with a median radius of $\sStdMedKL$ nats. This
+measures the problem rather than ablating the method, since every \rrebel{} run
+uses standardization.
+
+\subsection{What an expected-value curve hides}
+\label{sec:exp-cost}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Outcomes of individual rewrites at binding floors (Yelp,
+$\exAuditN$ test sources, $50$ rewrites each). \emph{Success}: positive (sentiment
+$\ge50$) and at or above the floor. \emph{Drift}: positive but below the floor.
+\emph{Copy}: not positive, with content $\ge95$. Last column: mean success.}
+\label{tab:outcomes}
+\input{tables/outcomes}
+\end{table}
+
+The expectation floor asks for the right \emph{expected} content and as much
+\emph{expected} style as possible. Faithful rewrites in the target style deliver
+that, but so does a mixture of verbatim copies, which buy content, and short
+target-style sentences that ignore the source, which buy style; the optimum
+mixes (Proposition~\ref{prop:eps}), and the trained policies mix within each
+prompt through the task model's randomness. For Huber-std at $\tau=50$, only
+$\exFiveHuberSuccessAtFifty\%$ of rewrites are positive and meet the floor, while
+$\exFiveHuberCopyAtFifty\%$ are copies and $\exFiveHuberDriftAtFifty\%$ are positive
+but unfaithful, typically a phrase such as \emph{``very good!''}
+(Table~\ref{tab:outcomes}; example in Table~\ref{tab:example}). Averaged over the
+three floors, success is $\exFiveHuberSuccess\%$, against $\exFourHuberSuccess\%$
+under the per-sample floor, which constrains every rewrite. Any optimizer of
+the expected-value curve will find such mixtures, and the curve cannot tell them
+from faithful transfer. Where every rewrite must be faithful, the constraint
+must act per rewrite, for instance as a chance
+constraint~\citep{chow2018riskconstrained}, and evaluations should report
+per-rewrite outcomes alongside the curve.

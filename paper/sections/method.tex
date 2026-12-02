@@ -1,0 +1,42 @@
+\section{R-REBEL: robust, standardized relative-reward regression}
+\label{sec:method}
+
+At each step we draw $B$ sources, a fresh $\lmb$ for each, and a \emph{group} of
+$\Ggrp$ prompts sampled i.i.d.\ from $\pol(\cdot\mid x,\lmb)$, each scored by
+Eq.~\eqref{eq:reward-exp}. Let
+$\logratio(z)=\beta(\log\pol(z\mid x,\lmb)-\log\polref(z\mid x,\lmb))$ be the
+scaled log-ratio against a reference policy (log-probabilities sum over tokens),
+and $\tilde r_i=(r_i-\bar r)/\hat\sigma$ the rewards standardized within the
+group ($\tilde r\equiv0$ for a group with equal rewards). \rrebel{} minimizes,
+averaged over groups,
+\begin{equation}
+  \mathcal{L}(\theta)=\frac{2}{\Ggrp(\Ggrp-1)}\sum_{i<j}
+  d\Bigl(\bigl[\logratio(z_i)-\logratio(z_j)\bigr]-\bigl[\tilde r_i-\tilde r_j\bigr]\Bigr).
+  \label{eq:rrebel}
+\end{equation}
+With $d(e)=e^2$ and raw rewards this is REBEL~\citep{gao2024rebel}, whose fixed
+point is the KL-regularized optimum $\polref e^{r/\beta}/Z$. \rrebel{} changes
+three things (Algorithm~\ref{alg:rrebel} in Appendix~\ref{app:setup}).
+(1)~\emph{Group standardization} replaces the global temperature $\beta$ by a
+per-context temperature $\beta\sigma(x,\lmb)$, giving every context the same
+trust-region radius (Section~\ref{sec:th-std}).
+(2)~\emph{A robust discrepancy}, Huber ($\delta=1$, in standardized units) or
+$\ell_1$, bounds the influence of the large spurious differences that Monte
+Carlo rewards and heavy-tailed classifier scores produce, without biasing the
+target (Proposition~\ref{prop:symm}).
+(3)~\emph{A lagged reference}, refreshed every $K$ steps, makes each window of
+$K$ steps a bounded step toward a Gibbs target, and successive windows compose
+into mirror ascent (Proposition~\ref{prop:mirror}).
+
+\paragraph{The GRPO baseline.}
+GRPO~\citep{shao2024deepseekmath} uses the same standardized rewards as
+advantages, $A_i=\tilde r_i$, in a clipped surrogate~\citep{schulman2017ppo}
+with a KL penalty $\beta_{\mathrm{KL}}\KL(\pol\|\polref)$ toward a fixed
+reference. All methods here take one gradient step per batch, so they use the
+same reward queries and updates; then the importance ratio is one, the clip is
+inactive, and GRPO is REINFORCE~\citep{williams1992reinforce} with standardized
+advantages plus the KL penalty. Its advantage does not depend on $\theta$, so
+only the KL term limits an update; \rrebel{}'s push is evaluated at the
+regression residual and vanishes once the log-ratios have absorbed the reward
+differences. With $K=1$ and the squared loss, \rrebel{} \emph{is} KL-free GRPO
+(Corollary~\ref{cor:grpo}).

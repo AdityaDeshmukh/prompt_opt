@@ -1,0 +1,30 @@
+\section{Limitations and conclusion}
+\label{sec:conclusion}
+
+\paragraph{Limitations.}
+Each method was trained once per task, so our intervals do not cover
+training-seed variation. The consistent ordering on four independently trained
+tasks, and an earlier three-seed replication on Yelp in which every \rrebel{}
+seed beat every GRPO seed (Appendix~\ref{app:seeds}), make a seed artifact
+unlikely, but a multi-seed replication is the most important missing
+experiment. We compare with GRPO in the single-update regime all our methods
+share, at the canonical KL weight; we did not evaluate several epochs per batch,
+where its clip is active, or sweep the KL weight. The reference lag and the
+loss were ablated only in a controlled bandit (Appendix~\ref{app:bandit}), not
+on the four tasks. The models are small (a policy on the $82$M-parameter
+\texttt{distilgpt2} and a $1.5$B-parameter task model), so the curves lie far
+below human rewrites (Figure~\ref{fig:teaser}); our claims concern the
+comparison between optimizers. The training classifiers also score the
+evaluation, which treats all methods alike but makes absolute style scores
+optimistic, and the per-rewrite audit covers Yelp only.
+
+\paragraph{Conclusion.}
+Conditioning one prompt policy on a content floor lets it trace a whole
+tradeoff curve, but it makes the reward's scale vary by orders of magnitude
+across the contexts that share parameters. Standardizing rewards within each
+group and regressing relative log-ratios onto them gives every context a trust
+region of the same radius, a convergence rate free of the reward scale, unbiased
+robust losses, and GRPO as the lag-one special case; empirically it improves the
+curve over GRPO on four tasks. A floor on expected content makes the curve
+calibrated but can be met by mixing copies with unfaithful rewrites; reconciling
+per-rewrite constraints with a well-spread curve is the main open problem.

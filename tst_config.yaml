@@ -97,6 +97,10 @@ vllm_seed: null # int for reproducible task-LM sampling (eval); null = nondeterm
 max_gen_batch_size: 400 # rows per batched generate call (hf backend only)
 task_top_k: 10  # Top-k sampling for text generation
 style_classifier: "???"
+# v6 tasks (analysis/prepare_tasks.py): classifier id/path and its label for the
+# TARGET style; null = the legacy Yelp/Shakespeare lookup in tst_helpers.py
+style_classifier_path: null
+style_target_label: null
 # style_tokenizer: null
 style_tokenizer: "bert-base-uncased"
 style_batch_size: 256

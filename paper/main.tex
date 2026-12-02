@@ -1,34 +1,33 @@
-% Multi-Objective Prompt Optimization: R-REBEL vs GRPO
+% One floor-conditioned prompt policy for a whole content--style tradeoff curve:
+% R-REBEL (robust, group-standardized relative-reward regression) vs GRPO.
 %
-% Draft scope (2026-09-08): algorithms + results only, per request. Intro is
-% deliberately thin and related work is a stub -- see paper/README.md.
-%
-% Build:  make        (in paper/)   -- pdflatex x2 + bibtex
-% Toolchain note: this cluster has pdflatex + bibtex but NO latexmk, and no
-% algorithm2e/algpseudocode/pgfplots. The preamble therefore uses
-% algorithm+algorithmic, and every figure is a pre-rendered PDF from
-% analysis/paper_results.py rather than pgfplots.
-\documentclass[11pt]{article}
+% Build:  make          (pdflatex + bibtex; no latexmk on this cluster)
+% Style:  neurips_2025.sty (official). Default = anonymous submission with line
+%         numbers; \usepackage[preprint]{neurips_2025} for arXiv,
+%         \usepackage[final]{neurips_2025} for camera-ready.
+% Numbers: every result in the text is a macro written by a script
+%          (see README.md); never type one by hand.
+\documentclass{article}
 
-\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{neurips_2025}
+
+\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,bm}
-\usepackage{enumitem}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{graphicx}
-\usepackage{subcaption}
-\usepackage{microtype}
-\usepackage{xcolor}
-\usepackage{algorithm}
-\usepackage{algorithmic}
-\usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,
             urlcolor=blue!55!black]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsfonts,amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algorithmic}
 
 \graphicspath{{figures/}}
-% let tall result figures sit on text pages instead of drifting to the end
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.75}
@@ -39,93 +38,91 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
 
-% generated number macros (see analysis/full_eval.py, reward_scale_analysis.py)
+% generated number macros (analysis/*.py); the prefix names the source:
+%   \w Yelp, expectation floor   \v Yelp, per-sample floor   \tox \frm \shk the
+%   other three tasks   \mt cross-task   \dg per-sample-floor diagnosis
+%   \sim multiplier simulation   \ex per-rewrite audit   \s reward-scale probe
+%   \bd controlled bandit ablation (analysis/bandit_ablation_table.py)
 \IfFileExists{tables/v4_numbers.tex}{\input{tables/v4_numbers}}{}
 \IfFileExists{tables/v5_numbers.tex}{\input{tables/v5_numbers}}{}
+\IfFileExists{tables/v6_paradetox_numbers.tex}{\input{tables/v6_paradetox_numbers}}{}
+\IfFileExists{tables/v6_formality_numbers.tex}{\input{tables/v6_formality_numbers}}{}
+\IfFileExists{tables/v6_shakespeare_xu_numbers.tex}{\input{tables/v6_shakespeare_xu_numbers}}{}
+\IfFileExists{tables/multitask_numbers.tex}{\input{tables/multitask_numbers}}{}
 \IfFileExists{tables/diag_numbers.tex}{\input{tables/diag_numbers}}{}
 \IfFileExists{tables/sim_numbers.tex}{\input{tables/sim_numbers}}{}
 \IfFileExists{tables/example_numbers.tex}{\input{tables/example_numbers}}{}
 \IfFileExists{tables/scale_numbers.tex}{\input{tables/scale_numbers}}{}
+\IfFileExists{tables/bandit_numbers.tex}{\input{tables/bandit_numbers}}{}
 
 % ---- notation ------------------------------------------------------------
 \newcommand{\pol}{\pi_\theta}
 \newcommand{\polref}{\pi_{\mathrm{ref}}}
 \newcommand{\lm}{p_{\mathrm{LM}}}
 \newcommand{\lmb}{\lambda}
-\newcommand{\Rlam}{r_{\lmb}}
+\newcommand{\ctx}{\xi}                         % a context (x, lambda)
 \newcommand{\logratio}{\ell_\theta}
 \newcommand{\Ggrp}{G}
-\newcommand{\rrebel}{\mbox{R-REBEL}}          % prose (unbreakable)
-\newcommand{\rrmath}{\text{R-REBEL}}          % math superscripts (scales)
-% flags an open item; remove before submission
-\newcommand{\todo}[1]{\textcolor{red!70!black}{[\textbf{TODO:} #1]}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\rps}{r^{\mathrm{ps}}}             % per-sample-floor reward
+\newcommand{\rrebel}{\mbox{R-REBEL}}           % prose (unbreakable)
+\newcommand{\rrmath}{\text{R-REBEL}}           % math
+\newcommand{\Huber}{\mathrm{Huber}}
 
-\title{Multi-Objective Prompt Optimization with a $\lambda$-Conditioned Policy:\\
-       The Right Constraint, and Robust, Standardized Pairwise Regression}
-\author{Aditya Deshmukh \and Lav R. Varshney}
-\date{Draft --- \today}
+\title{One Policy for the Whole Tradeoff Curve:\\
+       Scale-Free Reward Regression for\\ Constraint-Conditioned Prompt Optimization}
+
+% Hidden in the anonymous submission; shown with [preprint] or [final].
+% TODO(authors): confirm affiliations before a non-anonymous build.
+\author{%
+  Aditya Deshmukh\\
+  University of Illinois Urbana-Champaign\\
+  \texttt{ad11@illinois.edu}
+  \And
+  Lav R. Varshney\\
+  University of Illinois Urbana-Champaign\\
+}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We study prompt optimization for a multi-objective text task, where a single
-policy must trace a whole tradeoff curve rather than reach one operating point.
-A $\lmb$-conditioned policy emits a short discrete prompt that steers a
-\emph{frozen} task language model. $\lmb$ sets a floor on content
-preservation, and sweeping it traces a curve of expected content against
-expected sentiment. We first show that the natural reward for this setting, a
-floor applied to every sampled rewrite, does not target that curve. It rewards
-sentiment weighted by the probability of meeting the floor, so its switch
-points between prompts are set by how each prompt's per-sample content is
-spread, not by where its mean lies. Combined with a policy that settles on a few
-prompts, it maps many floors to one point, far from the line
-$\mathbb{E}[c] = \tau$. We replace it with a floor on the policy's
-\emph{expected} content, imposed through a quadratic penalty whose gradient is a
-per-rollout Lagrangian reward with a multiplier estimated from each group of
-samples. We train with \rrebel{}, which regresses the $\beta$-scaled log-ratio
-difference of two sampled prompts onto their reward difference under a robust
-discrepancy, with rewards standardized within each group, and develop its
-theory in the style of DPO. For any discrepancy and any full-support sampler,
-the population minimizer is a KL-regularized optimum. Standardization gives
-every context the same trust-region radius. Pairwise differencing makes robust
-discrepancies unbiased. KL-free GRPO is \rrebel{}-$\ell_2$-std with lag one.
-Under the new reward, the fixed point meets every binding floor in expectation,
-up to the frontier's slope divided by the penalty weight. On the
-$\wNsent$-sentence Yelp test split, \rrebel{} with a Huber discrepancy has the
-best curve: hypervolume $\wHuberHV$ against $\wGentHV$ for the strongest GRPO
-baseline, with a paired $95\%$ interval of $[\wGapHuberGentHVLo,
-\wGapHuberGentHVHi]$ for the difference. Its expected content stays within
-$\wHuberCalib$ points of the floor on average, and its $\wNlam$ floors give
-$\wHuberDistinct$ distinct points, against $\vHuberDistinct$ under the
-per-sample floor. The expectation floor has a cost, which we measure directly.
-At the middle floors the learned prompts meet it largely by making the task
-model either copy the input or write a short, unrelated positive sentence.
-The share of rewrites that are positive and meet their floor falls from
-$\exFourHuberSuccess\%$ to $\exFiveHuberSuccess\%$. An expected-value tradeoff
-curve can be optimized exactly, but it is the wrong target when every
-individual rewrite should be a faithful transfer.
+Controllable rewriting trades style against content, and users need the whole
+tradeoff curve rather than one point on it. We train a single prompt policy,
+conditioned on a content floor, that steers a frozen language model to any
+point of the curve. Conditioning creates two problems: the reward's scale
+varies by orders of magnitude across floors, and the natural per-rewrite floor
+yields curves whose points cluster and miss their floors. We propose
+\rrebel{}, which regresses log-ratio differences of sampled prompts onto
+group-standardized reward differences under a robust loss. We prove that its
+minimizer is the KL-regularized optimum at a per-context temperature, so each
+update is a trust-region step of equal radius in every context; that it
+converges at a rate independent of the reward scale, whereas unstandardized
+regression pays the ratio of scales; that robust losses stay unbiased under
+noisy rewards; and that GRPO is its special case with a reference lag of one.
+We impose the floor on expected content through a per-rollout Lagrangian
+reward whose fixed point meets every binding floor up to a controlled
+shortfall. On four rewriting tasks, \rrebel{} improves the hypervolume of the
+tradeoff curve over the stronger of two GRPO baselines by $\mtFormalHuberGapHV$
+to $\mtDetoxHuberGapHV$ points. Finally, we show that expected-value curves can
+be met by mixing verbatim copies with unrelated rewrites, and measure how often
+this happens.
 \end{abstract}
 
 \input{sections/intro}
 \input{sections/setup}
-\input{sections/algorithms}
+\input{sections/method}
 \input{sections/theory}
 \input{sections/experiments}
-\input{sections/results}
-\input{sections/limitations}
-
-\section{Related work}
-\todo{stub --- out of scope for this draft, which covers algorithms and results
-only. Needs: RL for discrete prompt optimization (RLPrompt and successors);
-REBEL and regression-based policy optimization; GRPO and its variants (DAPO,
-Dr.\ GRPO) with particular attention to the length-normalization and
-KL-free-versus-clip discussion; multi-objective RLHF and reward-conditioned /
-hypernetwork policies.}
+\input{sections/related}
+\input{sections/conclusion}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
+\appendix
 \input{sections/appendix}
+\input{sections/checklist}
 
 \end{document}

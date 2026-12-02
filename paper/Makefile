@@ -27,14 +27,21 @@ main.pdf: $(SRC)
 	@echo "open TODOs in the draft:"
 	@grep -o 'TODO:[^]]*' $(wildcard sections/*.tex) main.tex | head -20 || true
 
-# Regenerate every number and figure from results/v3_wandb_export.json. Run
-# analysis/recover_from_wandb.py first if the export itself is stale.
+# Regenerate every number, table and figure from the archived evaluation files
+# (results/*/.../test_full, results/v3_wandb_export.json, probe outputs).
+# Analysis needs numpy >= 2 (np.trapezoid): use the prompt_opt_v3 env ($(PY3)).
 results:
 	cd .. && $(PY) analysis/paper_results.py --tex
 	cd .. && $(PY3) analysis/full_eval.py --campaign v4
 	cd .. && $(PY3) analysis/full_eval.py --campaign v5
+	cd .. && $(PY3) analysis/full_eval.py --campaign v6_paradetox
+	cd .. && $(PY3) analysis/full_eval.py --campaign v6_formality
+	cd .. && $(PY3) analysis/full_eval.py --campaign v6_shakespeare_xu
+	cd .. && $(PY3) analysis/multitask_summary.py
+	cd .. && $(PY3) analysis/bandit_ablation_table.py
 	cd .. && $(PY3) analysis/reward_scale_analysis.py
 	cd .. && $(PY3) analysis/theory_checks.py --fig paper/figures/theory_toy.pdf
+	cd ../theory_std && $(PY) checks.py && cp figures/separation.pdf figures/squashing.pdf ../paper/figures/
 	# Reward I diagnosis (needs results/v4/frontier_probe, from slurm/frontier_probe.slurm)
 	cd .. && $(PY3) analysis/frontier_diagnosis.py
 	cd .. && $(PY3) analysis/reward_design.py

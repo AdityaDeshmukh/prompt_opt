@@ -1,5 +1,5 @@
-% Only entries whose authors, title, venue and year have been checked are
-% listed. Add others the same way rather than from memory.
+% Every entry was checked against the publisher, proceedings, arXiv, DBLP or the
+% ACL Anthology (2026-12-02). Add others the same way rather than from memory.
 
 @inproceedings{rafailov2023dpo,
   author    = {Rafael Rafailov and Archit Sharma and Eric Mitchell and Stefano Ermon and Christopher D. Manning and Chelsea Finn},
@@ -7,14 +7,6 @@
   booktitle = {Advances in Neural Information Processing Systems},
   year      = {2023},
   note      = {arXiv:2305.18290}
-}
-
-@inproceedings{gao2024rebel,
-  author    = {Zhaolin Gao and Jonathan D. Chang and Wenhao Zhan and Owen Oertell and Gokul Swamy and Kiant{\'e} Brantley and Thorsten Joachims and J. Andrew Bagnell and Jason D. Lee and Wen Sun},
-  title     = {{REBEL}: Reinforcement Learning via Regressing Relative Rewards},
-  booktitle = {Advances in Neural Information Processing Systems},
-  year      = {2024},
-  note      = {arXiv:2404.16767}
 }
 
 @article{shao2024deepseekmath,
@@ -91,16 +83,706 @@
   year      = {2015}
 }
 
-@inproceedings{deng2022rlprompt,
-  author    = {Mingkai Deng and Jianyu Wang and Cheng-Ping Hsieh and Yihan Wang and Han Guo and Tianmin Shu and Meng Song and Eric P. Xing and Zhiting Hu},
-  title     = {{RLPrompt}: Optimizing Discrete Text Prompts with Reinforcement Learning},
-  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
-  year      = {2022}
-}
-
 @inproceedings{zhang2020bertscore,
   author    = {Tianyi Zhang and Varsha Kishore and Felix Wu and Kilian Q. Weinberger and Yoav Artzi},
   title     = {{BERTScore}: Evaluating Text Generation with {BERT}},
   booktitle = {International Conference on Learning Representations},
   year      = {2020}
+}
+
+% refs_new.bib -- every entry checked on 2026-12-02 against a primary source
+% (arXiv abs page, ACL Anthology .bib, PMLR, NeurIPS proceedings, ICLR/ICML/NeurIPS
+% accepted-paper listings or ICLR proceedings, OpenReview COLM metadata, Crossref, JMLR,
+% publisher pages, author pages).
+
+% ---------------------------------------------------------------------------
+% Prompt optimization
+% ---------------------------------------------------------------------------
+
+@inproceedings{zhang2023tempera,
+  title     = {{TEMPERA}: Test-Time Prompt Editing via Reinforcement Learning},
+  author    = {Zhang, Tianjun and Wang, Xuezhi and Zhou, Denny and Schuurmans, Dale and Gonzalez, Joseph E.},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=gSHyqBijPFO}
+}
+
+@inproceedings{zhou2023ape,
+  title     = {Large Language Models are Human-Level Prompt Engineers},
+  author    = {Zhou, Yongchao and Muresanu, Andrei Ioan and Han, Ziwen and Paster, Keiran and Pitis, Silviu and Chan, Harris and Ba, Jimmy},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2023},
+  url       = {https://openreview.net/forum?id=92gvk82DE-}
+}
+
+@inproceedings{yang2024opro,
+  title     = {Large Language Models as Optimizers},
+  author    = {Yang, Chengrun and Wang, Xuezhi and Lu, Yifeng and Liu, Hanxiao and Le, Quoc V. and Zhou, Denny and Chen, Xinyun},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=Bb4VGOWELI}
+}
+
+% ---------------------------------------------------------------------------
+% Policy gradient / RL for LLMs
+% ---------------------------------------------------------------------------
+
+@article{schulman2017ppo,
+  title   = {Proximal Policy Optimization Algorithms},
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
+}
+
+@article{williams1992reinforce,
+  title   = {Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning},
+  author  = {Williams, Ronald J.},
+  journal = {Machine Learning},
+  volume  = {8},
+  number  = {3--4},
+  pages   = {229--256},
+  year    = {1992},
+  doi     = {10.1007/BF00992696}
+}
+
+@inproceedings{ahmadian2024rloo,
+  title     = {Back to Basics: Revisiting {REINFORCE}-Style Optimization for Learning from Human Feedback in {LLMs}},
+  author    = {Ahmadian, Arash and Cremer, Chris and Gall{\'e}, Matthias and Fadaee, Marzieh and Kreutzer, Julia and Pietquin, Olivier and {\"U}st{\"u}n, Ahmet and Hooker, Sara},
+  booktitle = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {12248--12267},
+  year      = {2024},
+  address   = {Bangkok, Thailand},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.acl-long.662}
+}
+
+% NeurIPS 2025 (arXiv:2503.14476). The proceedings list 36 authors.
+@inproceedings{yu2025dapo,
+  title     = {{DAPO}: An Open-Source {LLM} Reinforcement Learning System at Scale},
+  author    = {Yu, Qiying and Zhang, Zheng and Zhu, Ruofei and Yuan, Yufeng and Zuo, Xiaochen and Yue, Yu and Dai, Weinan and Fan, Tiantian and Liu, Gaohong and Liu, Juncai and Liu, Lingjun and Liu, Xin and others},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  pages     = {113222--113244},
+  year      = {2025}
+}
+
+% COLM 2025 (arXiv:2503.20783); booktitle as given in the OpenReview BibTeX.
+@inproceedings{liu2025drgrpo,
+  title     = {Understanding {R1-Zero}-Like Training: A Critical Perspective},
+  author    = {Liu, Zichen and Chen, Changyu and Li, Wenjun and Qi, Penghui and Pang, Tianyu and Du, Chao and Lee, Wee Sun and Lin, Min},
+  booktitle = {Second Conference on Language Modeling},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=5PAF7PAY2Y}
+}
+
+% Author order follows the AISTATS/PMLR version (differs from arXiv:2310.12036).
+@inproceedings{azar2024ipo,
+  title     = {A General Theoretical Paradigm to Understand Learning from Human Preferences},
+  author    = {Gheshlaghi Azar, Mohammad and Guo, Zhaohan Daniel and Piot, Bilal and Munos, R{\'e}mi and Rowland, Mark and Valko, Michal and Calandriello, Daniele},
+  booktitle = {Proceedings of the 27th International Conference on Artificial Intelligence and Statistics},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {238},
+  pages     = {4447--4455},
+  publisher = {PMLR},
+  year      = {2024}
+}
+
+@inproceedings{ouyang2022instructgpt,
+  title     = {Training Language Models to Follow Instructions with Human Feedback},
+  author    = {Ouyang, Long and Wu, Jeffrey and Jiang, Xu and Almeida, Diogo and Wainwright, Carroll L. and Mishkin, Pamela and Zhang, Chong and Agarwal, Sandhini and Slama, Katarina and Ray, Alex and Schulman, John and Hilton, Jacob and Kelton, Fraser and Miller, Luke and Simens, Maddie and Askell, Amanda and Welinder, Peter and Christiano, Paul F. and Leike, Jan and Lowe, Ryan},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  pages     = {27730--27744},
+  year      = {2022}
+}
+
+% ---------------------------------------------------------------------------
+% Multi-objective / steerable alignment and loss-conditional training
+% ---------------------------------------------------------------------------
+
+% Author order follows the NeurIPS proceedings (differs slightly from arXiv:2306.04488).
+@inproceedings{rame2023rewardedsoups,
+  title     = {Rewarded Soups: Towards {Pareto}-Optimal Alignment by Interpolating Weights Fine-Tuned on Diverse Rewards},
+  author    = {Ram{\'e}, Alexandre and Couairon, Guillaume and Dancette, Corentin and Gaya, Jean-Baptiste and Shukor, Mustafa and Soulier, Laure and Cord, Matthieu},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {71095--71134},
+  year      = {2023}
+}
+
+% No archival venue found; it was also presented at a NeurIPS 2024 workshop (AFM), which is non-archival.
+@article{jang2023personalizedsoups,
+  title   = {Personalized Soups: Personalized Large Language Model Alignment via Post-hoc Parameter Merging},
+  author  = {Jang, Joel and Kim, Seungone and Lin, Bill Yuchen and Wang, Yizhong and Hessel, Jack and Zettlemoyer, Luke and Hajishirzi, Hannaneh and Choi, Yejin and Ammanabrolu, Prithviraj},
+  journal = {arXiv preprint arXiv:2310.11564},
+  year    = {2023}
+}
+
+@inproceedings{zhou2024modpo,
+  title     = {Beyond One-Preference-Fits-All Alignment: Multi-Objective Direct Preference Optimization},
+  author    = {Zhou, Zhanhui and Liu, Jie and Shao, Jing and Yue, Xiangyu and Yang, Chao and Ouyang, Wanli and Qiao, Yu},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  pages     = {10586--10613},
+  year      = {2024},
+  address   = {Bangkok, Thailand},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.findings-acl.630}
+}
+
+@inproceedings{yang2024ric,
+  title     = {Rewards-in-Context: Multi-objective Alignment of Foundation Models with Dynamic Preference Adjustment},
+  author    = {Yang, Rui and Pan, Xiaoman and Luo, Feng and Qiu, Shuang and Zhong, Han and Yu, Dong and Chen, Jianshu},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {56276--56297},
+  publisher = {PMLR},
+  year      = {2024}
+}
+
+@inproceedings{wang2024clp,
+  title     = {Conditional Language Policy: A General Framework for Steerable Multi-Objective Finetuning},
+  author    = {Wang, Kaiwen and Kidambi, Rahul and Sullivan, Ryan and Agarwal, Alekh and Dann, Christoph and Michi, Andrea and Gelmi, Marco and Li, Yunxuan and Gupta, Raghav and Dubey, Kumar Avinava and Ram{\'e}, Alexandre and Ferret, Johan and Cideron, Geoffrey and Hou, Le and Yu, Hongkun and Ahmed, Amr and Mehta, Aranyak and Hussenot, L{\'e}onard and Bachem, Olivier and Leurent, Edouard},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
+  pages     = {2153--2186},
+  year      = {2024},
+  address   = {Miami, Florida, USA},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2024.findings-emnlp.118}
+}
+
+@inproceedings{zhong2024panacea,
+  title     = {Panacea: {Pareto} Alignment via Preference Adaptation for {LLMs}},
+  author    = {Zhong, Yifan and Ma, Chengdong and Zhang, Xiaoyuan and Yang, Ziran and Chen, Haojun and Zhang, Qingfu and Qi, Siyuan and Yang, Yaodong},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {75522--75558},
+  year      = {2024}
+}
+
+% Author order follows the ICLR camera-ready (Fetaya before Chechik).
+@inproceedings{navon2021pareto,
+  title     = {Learning the {Pareto} Front with Hypernetworks},
+  author    = {Navon, Aviv and Shamsian, Aviv and Fetaya, Ethan and Chechik, Gal},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2021}
+}
+
+@inproceedings{dosovitskiy2020yoto,
+  title     = {You Only Train Once: Loss-Conditional Training of Deep Networks},
+  author    = {Dosovitskiy, Alexey and Djolonga, Josip},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2020}
+}
+
+% ---------------------------------------------------------------------------
+% Multi-objective RL / optimization
+% ---------------------------------------------------------------------------
+
+@inproceedings{abels2019dynamic,
+  title     = {Dynamic Weights in Multi-Objective Deep Reinforcement Learning},
+  author    = {Abels, Axel and Roijers, Diederik M. and Lenaerts, Tom and Now{\'e}, Ann and Steckelmacher, Denis},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {97},
+  pages     = {11--20},
+  publisher = {PMLR},
+  year      = {2019}
+}
+
+@inproceedings{yang2019morl,
+  title     = {A Generalized Algorithm for Multi-Objective Reinforcement Learning and Policy Adaptation},
+  author    = {Yang, Runzhe and Sun, Xingyuan and Narasimhan, Karthik},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  year      = {2019}
+}
+
+@article{hayes2022morl,
+  title   = {A Practical Guide to Multi-Objective Reinforcement Learning and Planning},
+  author  = {Hayes, Conor F. and R{\u{a}}dulescu, Roxana and Bargiacchi, Eugenio and K{\"a}llstr{\"o}m, Johan and Macfarlane, Matthew and Reymond, Mathieu and Verstraeten, Timothy and Zintgraf, Luisa M. and Dazeley, Richard and Heintz, Fredrik and Howley, Enda and Irissappane, Athirai A. and Mannion, Patrick and Now{\'e}, Ann and Ramos, Gabriel and Restelli, Marcello and Vamplew, Peter and Roijers, Diederik M.},
+  journal = {Autonomous Agents and Multi-Agent Systems},
+  volume  = {36},
+  number  = {1},
+  pages   = {26},
+  year    = {2022},
+  doi     = {10.1007/s10458-022-09552-y}
+}
+
+@article{haimes1971epsilon,
+  title   = {On a Bicriterion Formulation of the Problems of Integrated System Identification and System Optimization},
+  author  = {Haimes, Yacov Y. and Lasdon, Leon S. and Wismer, David A.},
+  journal = {IEEE Transactions on Systems, Man, and Cybernetics},
+  volume  = {SMC-1},
+  number  = {3},
+  pages   = {296--297},
+  year    = {1971},
+  doi     = {10.1109/TSMC.1971.4308298}
+}
+
+@book{miettinen1999nonlinear,
+  title     = {Nonlinear Multiobjective Optimization},
+  author    = {Miettinen, Kaisa},
+  series    = {International Series in Operations Research \& Management Science},
+  volume    = {12},
+  publisher = {Kluwer Academic Publishers},
+  address   = {Boston, MA},
+  year      = {1999},
+  doi       = {10.1007/978-1-4615-5563-6}
+}
+
+@article{zitzler1999hypervolume,
+  title   = {Multiobjective Evolutionary Algorithms: A Comparative Case Study and the Strength {Pareto} Approach},
+  author  = {Zitzler, Eckart and Thiele, Lothar},
+  journal = {IEEE Transactions on Evolutionary Computation},
+  volume  = {3},
+  number  = {4},
+  pages   = {257--271},
+  year    = {1999},
+  doi     = {10.1109/4235.797969}
+}
+
+% ---------------------------------------------------------------------------
+% Constrained RL
+% ---------------------------------------------------------------------------
+
+@book{altman1999cmdp,
+  title     = {Constrained {Markov} Decision Processes},
+  author    = {Altman, Eitan},
+  series    = {Stochastic Modeling},
+  publisher = {Chapman and Hall/CRC},
+  address   = {Boca Raton, FL},
+  year      = {1999}
+}
+
+@inproceedings{achiam2017cpo,
+  title     = {Constrained Policy Optimization},
+  author    = {Achiam, Joshua and Held, David and Tamar, Aviv and Abbeel, Pieter},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {22--31},
+  publisher = {PMLR},
+  year      = {2017}
+}
+
+@inproceedings{tessler2019rcpo,
+  title     = {Reward Constrained Policy Optimization},
+  author    = {Tessler, Chen and Mankowitz, Daniel J. and Mannor, Shie},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2019}
+}
+
+@inproceedings{stooke2020pid,
+  title     = {Responsive Safety in Reinforcement Learning by {PID} {Lagrangian} Methods},
+  author    = {Stooke, Adam and Achiam, Joshua and Abbeel, Pieter},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {119},
+  pages     = {9133--9143},
+  publisher = {PMLR},
+  year      = {2020}
+}
+
+% The ICLR camera-ready and proceedings list the first author as "Juntao Dai" (arXiv lists "Josef Dai").
+@inproceedings{dai2024saferlhf,
+  title     = {Safe {RLHF}: Safe Reinforcement Learning from Human Feedback},
+  author    = {Dai, Juntao and Pan, Xuehai and Sun, Ruiyang and Ji, Jiaming and Xu, Xinbo and Liu, Mickel and Wang, Yizhou and Yang, Yaodong},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=TyFrPOKYXw}
+}
+
+@article{chow2018riskconstrained,
+  title   = {Risk-Constrained Reinforcement Learning with Percentile Risk Criteria},
+  author  = {Chow, Yinlam and Ghavamzadeh, Mohammad and Janson, Lucas and Pavone, Marco},
+  journal = {Journal of Machine Learning Research},
+  volume  = {18},
+  number  = {167},
+  pages   = {1--51},
+  year    = {2018}
+}
+
+% ---------------------------------------------------------------------------
+% Text style transfer: methods, data, evaluators
+% ---------------------------------------------------------------------------
+
+@inproceedings{shen2017style,
+  title     = {Style Transfer from Non-Parallel Text by Cross-Alignment},
+  author    = {Shen, Tianxiao and Lei, Tao and Barzilay, Regina and Jaakkola, Tommi},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
+}
+
+@inproceedings{li2018delete,
+  title     = {Delete, Retrieve, Generate: A Simple Approach to Sentiment and Style Transfer},
+  author    = {Li, Juncen and Jia, Robin and He, He and Liang, Percy},
+  booktitle = {Proceedings of the 2018 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers)},
+  pages     = {1865--1874},
+  year      = {2018},
+  address   = {New Orleans, Louisiana},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/N18-1169}
+}
+
+@inproceedings{logacheva2022paradetox,
+  title     = {{ParaDetox}: Detoxification with Parallel Data},
+  author    = {Logacheva, Varvara and Dementieva, Daryna and Ustyantsev, Sergey and Moskovskiy, Daniil and Dale, David and Krotova, Irina and Semenov, Nikita and Panchenko, Alexander},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages     = {6804--6818},
+  year      = {2022},
+  address   = {Dublin, Ireland},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2022.acl-long.469}
+}
+
+@inproceedings{dale2021detox,
+  title     = {Text Detoxification using Large Pre-trained Neural Models},
+  author    = {Dale, David and Voronov, Anton and Dementieva, Daryna and Logacheva, Varvara and Kozlova, Olga and Semenov, Nikita and Panchenko, Alexander},
+  booktitle = {Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {7979--7996},
+  year      = {2021},
+  address   = {Online and Punta Cana, Dominican Republic},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2021.emnlp-main.629}
+}
+
+% The paper that the s-nlp/roberta-base-formality-ranker model card asks to be cited (NLDB 2023).
+@inproceedings{babakov2023formality,
+  title     = {Don't Lose the Message While Paraphrasing: A Study on Content Preserving Style Transfer},
+  author    = {Babakov, Nikolay and Dale, David and Gusev, Ilya and Krotova, Irina and Panchenko, Alexander},
+  editor    = {M{\'e}tais, Elisabeth and Meziane, Farid and Sugumaran, Vijayan and Manning, Warren and Reiff-Marganiec, Stephan},
+  booktitle = {Natural Language Processing and Information Systems (NLDB 2023)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {13913},
+  pages     = {47--61},
+  publisher = {Springer Nature Switzerland},
+  address   = {Cham},
+  year      = {2023},
+  doi       = {10.1007/978-3-031-35320-8_4}
+}
+
+@article{pavlick2016formality,
+  title   = {An Empirical Analysis of Formality in Online Communication},
+  author  = {Pavlick, Ellie and Tetreault, Joel},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {4},
+  pages   = {61--74},
+  year    = {2016},
+  doi     = {10.1162/tacl_a_00083}
+}
+
+@inproceedings{xu2012shakespeare,
+  title     = {Paraphrasing for Style},
+  author    = {Xu, Wei and Ritter, Alan and Dolan, Bill and Grishman, Ralph and Cherry, Colin},
+  booktitle = {Proceedings of {COLING} 2012},
+  pages     = {2899--2914},
+  year      = {2012},
+  address   = {Mumbai, India}
+}
+
+@inproceedings{jhamtani2017shakespeare,
+  title     = {{Shakespearizing} Modern Language Using Copy-Enriched Sequence to Sequence Models},
+  author    = {Jhamtani, Harsh and Gangal, Varun and Hovy, Eduard and Nyberg, Eric},
+  booktitle = {Proceedings of the Workshop on Stylistic Variation},
+  pages     = {10--19},
+  year      = {2017},
+  address   = {Copenhagen, Denmark},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/W17-4902}
+}
+
+@inproceedings{krishna2020strap,
+  title     = {Reformulating Unsupervised Style Transfer as Paraphrase Generation},
+  author    = {Krishna, Kalpesh and Wieting, John and Iyyer, Mohit},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {737--762},
+  year      = {2020},
+  address   = {Online},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2020.emnlp-main.55}
+}
+
+@inproceedings{reif2022recipe,
+  title     = {A Recipe for Arbitrary Text Style Transfer with Large Language Models},
+  author    = {Reif, Emily and Ippolito, Daphne and Yuan, Ann and Coenen, Andy and Callison-Burch, Chris and Wei, Jason},
+  booktitle = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)},
+  pages     = {837--848},
+  year      = {2022},
+  address   = {Dublin, Ireland},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2022.acl-short.94}
+}
+
+@inproceedings{suzgun2022promptrerank,
+  title     = {Prompt-and-Rerank: A Method for Zero-Shot and Few-Shot Arbitrary Textual Style Transfer with Small Language Models},
+  author    = {Suzgun, Mirac and Melas-Kyriazi, Luke and Jurafsky, Dan},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {2195--2222},
+  year      = {2022},
+  address   = {Abu Dhabi, United Arab Emirates},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2022.emnlp-main.141}
+}
+
+% ---------------------------------------------------------------------------
+% Models, systems, optimizers
+% ---------------------------------------------------------------------------
+
+@techreport{radford2019gpt2,
+  title       = {Language Models are Unsupervised Multitask Learners},
+  author      = {Radford, Alec and Wu, Jeffrey and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+  institution = {OpenAI},
+  year        = {2019},
+  url         = {https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf}
+}
+
+% Also presented at the 5th EMC^2 workshop at NeurIPS 2019 (non-archival); cited as the arXiv preprint.
+@article{sanh2019distilbert,
+  title   = {{DistilBERT}, a Distilled Version of {BERT}: Smaller, Faster, Cheaper and Lighter},
+  author  = {Sanh, Victor and Debut, Lysandre and Chaumond, Julien and Wolf, Thomas},
+  journal = {arXiv preprint arXiv:1910.01108},
+  year    = {2019}
+}
+
+@inproceedings{devlin2019bert,
+  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  booktitle = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages     = {4171--4186},
+  year      = {2019},
+  address   = {Minneapolis, Minnesota},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/N19-1423}
+}
+
+@article{liu2019roberta,
+  title   = {{RoBERTa}: A Robustly Optimized {BERT} Pretraining Approach},
+  author  = {Liu, Yinhan and Ott, Myle and Goyal, Naman and Du, Jingfei and Joshi, Mandar and Chen, Danqi and Levy, Omer and Lewis, Mike and Zettlemoyer, Luke and Stoyanov, Veselin},
+  journal = {arXiv preprint arXiv:1907.11692},
+  year    = {2019}
+}
+
+@inproceedings{kwon2023vllm,
+  title     = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  author    = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  booktitle = {Proceedings of the 29th Symposium on Operating Systems Principles},
+  pages     = {611--626},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  year      = {2023},
+  doi       = {10.1145/3600006.3613165}
+}
+
+@inproceedings{kingma2015adam,
+  title     = {Adam: A Method for Stochastic Optimization},
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2015}
+}
+
+@inproceedings{ha2017hypernetworks,
+  title     = {{HyperNetworks}},
+  author    = {Ha, David and Dai, Andrew M. and Le, Quoc V.},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2017}
+}
+
+@article{kivinen1997eg,
+  title   = {Exponentiated Gradient versus Gradient Descent for Linear Predictors},
+  author  = {Kivinen, Jyrki and Warmuth, Manfred K.},
+  journal = {Information and Computation},
+  volume  = {132},
+  number  = {1},
+  pages   = {1--63},
+  year    = {1997},
+  doi     = {10.1006/inco.1996.2612}
+}
+
+% ---------------------------------------------------------------------------
+% Regularized / entropy-regularized policy optimization
+% ---------------------------------------------------------------------------
+
+@article{peng2019awr,
+  title   = {Advantage-Weighted Regression: Simple and Scalable Off-Policy Reinforcement Learning},
+  author  = {Peng, Xue Bin and Kumar, Aviral and Zhang, Grace and Levine, Sergey},
+  journal = {arXiv preprint arXiv:1910.00177},
+  year    = {2019}
+}
+
+% No peer-reviewed venue found as of 2026-12 (checked ICLR 2025-26, ICML 2025-26, NeurIPS 2025-26, COLM 2025).
+@article{cui2025entropy,
+  title   = {The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models},
+  author  = {Cui, Ganqu and Zhang, Yuchen and Chen, Jiacheng and Yuan, Lifan and Wang, Zhi and Zuo, Yuxin and Li, Haozhan and Fan, Yuchen and Chen, Huayu and Chen, Weize and Liu, Zhiyuan and Peng, Hao and Bai, Lei and Ouyang, Wanli and Cheng, Yu and Zhou, Bowen and Ding, Ning},
+  journal = {arXiv preprint arXiv:2505.22617},
+  year    = {2025}
+}
+
+@inproceedings{haarnoja2018sac,
+  title     = {Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor},
+  author    = {Haarnoja, Tuomas and Zhou, Aurick and Abbeel, Pieter and Levine, Sergey},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {1861--1870},
+  publisher = {PMLR},
+  year      = {2018}
+}
+
+@inproceedings{geist2019regularized,
+  title     = {A Theory of Regularized {Markov} Decision Processes},
+  author    = {Geist, Matthieu and Scherrer, Bruno and Pietquin, Olivier},
+  booktitle = {Proceedings of the 36th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {97},
+  pages     = {2160--2169},
+  publisher = {PMLR},
+  year      = {2019}
+}
+
+@inproceedings{tomar2022mdpo,
+  title     = {Mirror Descent Policy Optimization},
+  author    = {Tomar, Manan and Shani, Lior and Efroni, Yonathan and Ghavamzadeh, Mohammad},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2022}
+}
+
+% ===========================================================================
+% possibly missing core references (verified; not in the key list -- ignore if
+% you already cite them under other keys)
+% ===========================================================================
+
+@inproceedings{gao2024rebel,
+  title     = {{REBEL}: Reinforcement Learning via Regressing Relative Rewards},
+  author    = {Gao, Zhaolin and Chang, Jonathan D. and Zhan, Wenhao and Oertell, Owen and Swamy, Gokul and Brantley, Kiant{\'e} and Joachims, Thorsten and Bagnell, J. Andrew and Lee, Jason D. and Sun, Wen},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {52354--52400},
+  year      = {2024}
+}
+
+@inproceedings{deng2022rlprompt,
+  title     = {{RLPrompt}: Optimizing Discrete Text Prompts with Reinforcement Learning},
+  author    = {Deng, Mingkai and Wang, Jianyu and Hsieh, Cheng-Ping and Wang, Yihan and Guo, Han and Shu, Tianmin and Song, Meng and Xing, Eric and Hu, Zhiting},
+  booktitle = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages     = {3369--3391},
+  year      = {2022},
+  address   = {Abu Dhabi, United Arab Emirates},
+  publisher = {Association for Computational Linguistics},
+  doi       = {10.18653/v1/2022.emnlp-main.222}
+}
+
+% ===========================================================================
+% candidates (not yet cited)
+% ===========================================================================
+
+% --- (a) multi-objective / Pareto prompt optimization ---
+
+@inproceedings{zhao2025pareto,
+  title     = {{Pareto} Prompt Optimization},
+  author    = {Zhao, Guang and Yoon, Byung-Jun and Park, Gilchan and Jha, Shantenu and Yoo, Shinjae and Qian, Xiaoning},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=HGCk5aaSvE}
+}
+
+@inproceedings{menchacaresendiz2025mopo,
+  title     = {{MOPO}: Multi-Objective Prompt Optimization for Affective Text Generation},
+  author    = {Menchaca Resendiz, Yarik and Klinger, Roman},
+  booktitle = {Proceedings of the 31st International Conference on Computational Linguistics},
+  pages     = {5588--5606},
+  year      = {2025},
+  address   = {Abu Dhabi, UAE},
+  publisher = {Association for Computational Linguistics}
+}
+
+@inproceedings{li2026bandits,
+  title     = {Efficient Multi-objective Prompt Optimization via Pure-exploration Bandits},
+  author    = {Li, Donghao and Shi, Chengshuai and Ou, Weijuan and Shen, Cong and Yang, Jing},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=M0n3gtwHNg}
+}
+
+% NeurIPS 2026 (accepted poster; proceedings volume not yet published). arXiv:2608.16068.
+@inproceedings{dong2026capo,
+  title     = {{CAPO}: Constraint-Aware Prompt Optimization for {LLM} Agents},
+  author    = {Dong, Victor Ye and Pryzant, Reid and Liu, Yi and Jiao, Jian},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=nS6hVWW0JO}
+}
+
+% --- (b) analyses of group / std reward normalization in GRPO-style methods ---
+
+% ICLR 2026; arXiv:2508.08221 is titled "Part I: Tricks or Traps? ..." and adds one author.
+@inproceedings{liu2026tricks,
+  title     = {Tricks or Traps? {A} Deep Dive into {RL} for {LLM} Reasoning},
+  author    = {Liu, Zihe and Liu, Jiashun and He, Yancheng and Wang, Weixun and Liu, Jiaheng and Pan, Ling and Hu, Xinyu and Xiong, Shaopan and Huang, Ju and Hu, Jian and Huang, Shengyi and Yang, Siran and Wang, Jiamang and Su, Wenbo and Zheng, Bo},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=R0JM3BWP7W}
+}
+
+% ICML 2026 title drops "Effective" from the arXiv title (arXiv:2503.06639).
+@inproceedings{mroueh2026grpo,
+  title     = {Reinforcement Learning with Verifiable Rewards: {GRPO}'s Loss, Dynamics, and Success Amplification},
+  author    = {Mroueh, Youssef},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {306},
+  pages     = {90821--90847},
+  publisher = {PMLR},
+  year      = {2026}
+}
+
+@article{hu2025reinforcepp,
+  title   = {{REINFORCE++}: Stabilizing Critic-Free Policy Optimization with Global Advantage Normalization},
+  author  = {Hu, Jian and Liu, Jason Klein and Xu, Haotian and Shen, Wei},
+  journal = {arXiv preprint arXiv:2501.03262},
+  year    = {2025}
+}
+
+@article{bereket2025uncalibrated,
+  title   = {Uncalibrated Reasoning: {GRPO} Induces Overconfidence for Stochastic Outcomes},
+  author  = {Bereket, Michael and Leskovec, Jure},
+  journal = {arXiv preprint arXiv:2508.11800},
+  year    = {2025}
+}
+
+% --- (c) REBEL follow-ups / regression-based policy optimization for LLMs ---
+
+@inproceedings{gao2025refuel,
+  title     = {Regressing the Relative Future: Efficient Policy Optimization for Multi-turn {RLHF}},
+  author    = {Gao, Zhaolin and Zhan, Wenhao and Chang, Jonathan D. and Swamy, Gokul and Brantley, Kiant{\'e} and Lee, Jason D. and Sun, Wen},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=cVyELMpMRS}
+}
+
+@inproceedings{brantley2025apo,
+  title     = {Accelerating {RL} for {LLM} Reasoning with Optimal Advantage Regression},
+  author    = {Brantley, Kiant{\'e} and Chen, Mingyu and Gao, Zhaolin and Lee, Jason D. and Sun, Wen and Zhan, Wenhao and Zhang, Xuezhou},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  pages     = {151492--151531},
+  year      = {2025}
+}
+
+@inproceedings{matrenok2025qrpo,
+  title     = {Quantile Reward Policy Optimization: Alignment with Pointwise Regression and Exact Partition Functions},
+  author    = {Matrenok, Simon and Moalla, Skander and Gulcehre, Caglar},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  pages     = {102693--102750},
+  year      = {2025}
+}
+
+% v1 was titled "DRO-REBEL: Distributionally Robust Relative-Reward Regression for Fast and Efficient LLM Alignment".
+@article{sahu2025drorebel,
+  title   = {Online Distributionally Robust {LLM} Alignment via Regression to Relative Reward},
+  author  = {Sahu, Sharan and Wells, Martin T.},
+  journal = {arXiv preprint arXiv:2509.19104},
+  year    = {2025}
 }

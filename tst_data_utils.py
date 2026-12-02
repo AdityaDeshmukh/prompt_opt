@@ -7,6 +7,10 @@ from transformers import AutoTokenizer
 from typing import Optional, Tuple, List
 
 
+# Tasks added in campaign v6 (analysis/prepare_tasks.py): data/<task>/{train,dev,test}.txt
+GENERIC_TASKS = ['paradetox', 'formality', 'shakespeare_xu']
+
+
 class TextStyleTransferDataset(Dataset):
     def __init__(self, source_texts, target_labels):
         assert len(source_texts) == len(target_labels)
@@ -32,11 +36,18 @@ def load_text_style_transfer_dataset(
     max_length: Optional[int],
     max_length_tokenizer: Optional[str]
 ) -> Tuple[List[str]]:
-    assert dataset in ['yelp', 'shakespeare']
+    assert dataset in ['yelp', 'shakespeare'] + GENERIC_TASKS, dataset
     assert label in [0, 1]
     assert split in ['train', 'dev', 'test', 'ref']
 
-    if dataset == 'yelp':
+    if dataset in GENERIC_TASKS:
+        # one source sentence per line, written by analysis/prepare_tasks.py;
+        # the target label comes from the task's classifier (style_target_label)
+        full_filepath = os.path.join(base_path, dataset, f'{split}.txt')
+        with open(full_filepath) as f:
+            sentences = [line.rstrip('\n') for line in f if line.strip()]
+
+    elif dataset == 'yelp':
         filepath = f'{dataset}/clean/sentiment.{split}.{label}.clean'
         full_filepath = os.path.join(base_path, filepath)
         with open(full_filepath) as f:

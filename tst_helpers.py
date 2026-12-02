@@ -19,6 +19,9 @@ def make_text_style_transfer_datasets(
             config.dataset, label, split,
             config.dataset_seed, config.base_path, max_size,
             config.max_length, config.max_length_tokenizer)
+        # v6 tasks: the classifier's own name for the target style
+        if config.get('style_target_label', None):
+            target_labels = [config.style_target_label] * len(source_texts)
         tst_dataset = TextStyleTransferDataset(source_texts, target_labels)
         data_dict[split] = tst_dataset
 
@@ -58,5 +61,9 @@ def get_style_classifier(
     split: str, 
     config: "DictConfig"
 ) -> str: 
+    # v6 tasks name their classifier explicitly (an HF id or a local path); the
+    # same classifier is used for training and evaluation, as for Yelp
+    if config.get('style_classifier_path', None):
+        return config.style_classifier_path
     dataset_seed = config.dataset_seed if split != 'test' else None
     return style_classifier_dict[(config.dataset, dataset_seed, split)]

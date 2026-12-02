@@ -26,7 +26,7 @@
 #SBATCH --job-name=tst_v4_full
 #SBATCH --partition=secondary,scavenger
 # floor/ceiling rationale: see train_v4.slurm and SCHEDULING.md
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236
+#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 # a preempted eval is simply re-run from scratch: it has no state to corrupt
 #SBATCH --requeue
@@ -64,7 +64,12 @@ fi
 CAMPAIGN=${EVAL_CAMPAIGN:-v4}
 DECODE=${EVAL_DECODE:-top3}
 RSEED=${EVAL_RANDOM_SEED:-0}; [ "$RSEED" = "seed" ] && RSEED=$SEED
-V5_ARGS=""; [ "$CAMPAIGN" = "v5" ] && V5_ARGS="reward_constraint=expectation constraint_kappa=5.0"
+V5_ARGS=""
+case "$CAMPAIGN" in
+    v5) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;
+    v6_*) source /u/ad11/prompt_opt/slurm/tasks.sh
+          V5_ARGS="reward_constraint=expectation constraint_kappa=5.0 $(task_args ${CAMPAIGN#v6_})" ;;
+esac
 RUN=${CAMPAIGN}_${ARM}_seed0
 RUN_DIR=/scratch/ad11/prompt_opt/outputs/${CAMPAIGN}/${RUN}
 CKPT=${RUN_DIR}/ckpt/ckpt.step.${STEP}.pth

@@ -1,272 +1,1002 @@
-\appendix
-
-\section{Proofs for Section~\ref{sec:theory}}
+% ===========================================================================
+\section{Proofs}
 \label{app:proofs}
 
-Throughout, fix a context $c$ and suppress it when unambiguous. Every
-discrepancy considered ($\ell_2$, $\ell_1$, Huber, Cauchy) satisfies
-$d(e)\to\infty$ as $|e|\to\infty$, so a policy that assigns zero probability to
-a prompt with positive sampling probability has infinite loss. We therefore
-restrict attention to full-support $\pi$, for which every log-ratio is finite.
+Throughout, fix a context $\ctx$ and suppress it when unambiguous. We write
+$h_\pi(z)=\beta\log(\pi(z)/\pi_0(z))$. Every discrepancy considered ($\ell_2$,
+$\ell_1$, Huber, Cauchy) satisfies $d(e)\to\infty$ as $|e|\to\infty$, so a policy
+that gives zero probability to a prompt with positive sampling probability has
+infinite loss; we therefore restrict attention to full-support $\pi$.
 
-\paragraph{Lemma~\ref{lem:gibbs}.}
-Standard; see \citet[App.~A.1]{rafailov2023dpo}. Writing
-$\pi^\star \propto \pi_0 e^{r/\tau}$ with normaliser $Z$, the objective equals
-$\tau\log Z - \tau\,\mathrm{KL}(\pi\|\pi^\star)$, which Gibbs' inequality
-maximizes uniquely at $\pi = \pi^\star$. Taking logarithms,
-$r(z) = \tau\log(\pi^\star(z)/\pi_0(z)) + \tau\log Z$. The last term does not
-depend on $z$ and cancels in Eq.~\eqref{eq:th-diff}. \qed
+\paragraph{KL-regularized optimum (Section~\ref{sec:th-target}).}
+With $\pi^\star_\alpha\propto\pi_0e^{r/\alpha}$ and normalizer $Z$, the objective
+equals $\alpha\log Z-\alpha\KL(\pi\|\pi^\star_\alpha)$, which Gibbs' inequality
+maximizes uniquely at $\pi=\pi^\star_\alpha$. Taking logarithms,
+$r(z)=\alpha\log(\pi^\star_\alpha(z)/\pi_0(z))+\alpha\log Z$, and the last term
+cancels in differences.
 
 \paragraph{Theorem~\ref{thm:consistency}.}
-Non-negativity is immediate from $d \ge 0$. Write the residual as
-$e(z,z') = [h(z) - h(z')] - [r(z) - r(z')]/s$ with
-$h = \beta\log(\pi/\pi_0)$.
-($\Leftarrow$) If $\pi = \pi^\star_{\beta s}$, Lemma~\ref{lem:gibbs} with
-$\tau = \beta s$ gives $h(z) - h(z') = [r(z) - r(z')]/s$, so every residual is
-zero and so is the loss.
-($\Rightarrow$) If $\mathcal{L}_{q,s}(\pi) = 0$, then for almost every $c$,
-$d(e(z,z')) = 0$ for $q\otimes q$-almost every pair. Since $\mathcal{Z}$ is
-finite and $q$ has full support, every pair carries positive mass, so
-$e(z,z') = 0$ for \emph{all} $z,z'$. Hence $h(z) - r(z)/s = C$ for some constant
-$C$ (depending on $c$ only), i.e.\
-$\pi(z) = \pi_0(z)\,e^{r(z)/(\beta s)}\,e^{C/\beta}$. Normalization forces
-$e^{C/\beta} = 1/Z$, so $\pi = \pi^\star_{\beta s}$.
-Part (ii) follows because a Gibbs policy at temperature $\beta\sigma$ for reward
-$r$ is the Gibbs policy at temperature $\beta$ for reward $r/\sigma$, which by
-Lemma~\ref{lem:gibbs} maximizes the stated objective. \qed
+Non-negativity is immediate from $d\ge0$. Write the residual as
+$e(z,z')=[h(z)-h(z')]-[r(z)-r(z')]/\varsigma$.
+($\Leftarrow$) If $\pi=\pi^\star_{\beta\varsigma}$, the KL-regularized optimum
+with $\alpha=\beta\varsigma$ gives $h(z)-h(z')=[r(z)-r(z')]/\varsigma$, so every
+residual and the loss vanish.
+($\Rightarrow$) If $\mathcal{L}_{q,\varsigma}(\pi)=0$, then for almost every $\ctx$,
+$d(e(z,z'))=0$ for $q\otimes q$-almost every pair. Since $\mathcal{Z}$ is finite and
+$q$ has full support, every pair has positive mass, so $e(z,z')=0$ for all $z,z'$.
+Hence $h(z)-r(z)/\varsigma$ is a constant $C$, i.e.\
+$\pi(z)=\pi_0(z)e^{r(z)/(\beta\varsigma)}e^{C/\beta}$, and normalization forces
+$\pi=\pi^\star_{\beta\varsigma}$. The variational form holds because the Gibbs
+policy at temperature $\beta\sigma$ for reward $r$ is the Gibbs policy at
+temperature $\beta$ for reward $r/\sigma$. \qed
 
-\paragraph{Lemma~\ref{lem:invariance}.}
-For $r' = a r + b$ with $a > 0$ constant within the context:
-$r'(z) - r'(z') = a\,[r(z) - r(z')]$ and $\sigma_q(r') = a\,\sigma_q(r)$, so the
-standardized difference is unchanged, and so is every residual. The same
-algebra holds for the \emph{sample} standard deviation of a finite group, so the
-implemented loss is invariant too, up to the $\varepsilon = 10^{-8}$ guard in
-its denominator. Without standardization the shift $b$ cancels but the scale
-$a$ does not. \qed
+\begin{lemma}[Standardization enlarges the equivalence class of rewards]
+\label{lem:invariance}
+Rewards that differ by $r'=r+b(\ctx)$ give the same unstandardized loss. Under
+group standardization, every $r'=a(\ctx)\,r+b(\ctx)$ with $a(\ctx)>0$ gives the
+same loss for every $\pi$ and every sampled group, not only the same minimizer.
+In particular the shift $-\mu_g\tau$ in Eq.~\eqref{eq:reward-exp} and any
+per-group rescaling of rewards are inert.
+\end{lemma}
+
+\emph{Proof.} For $r'=ar+b$ with $a>0$ constant within the context, $r'(z)-r'(z')=a[r(z)-r(z')]$
+and $\sigma_q(r')=a\sigma_q(r)$, so the standardized difference, and every
+residual, is unchanged. The same algebra holds for the sample mean and sample
+standard deviation of a finite group, so the implemented loss is invariant too,
+up to the $10^{-8}$ guard in its denominator. Without standardization the shift
+$b$ cancels but the scale $a$ does not. \qed
+
+\subsection{Finite groups}
+
+For a group with rewards $r_1,\dots,r_\Ggrp$, the standardized rewards
+$\tilde r_i=(r_i-\bar r)/\hat\sigma$ (with
+$\hat\sigma^2=\frac{1}{\Ggrp-1}\sum_i(r_i-\bar r)^2$, and $\tilde r\equiv0$ for a
+flat group) satisfy $\sum_i\tilde r_i=0$ and $\sum_i\tilde r_i^2=\Ggrp-1$.
+
+\begin{lemma}[Bounded targets]
+\label{lem:bounded}
+$|\tilde r_i|\le(\Ggrp-1)/\sqrt{\Ggrp}$ and $|\tilde r_i-\tilde r_j|\le\sqrt{2(\Ggrp-1)}$,
+and both bounds are attained~\citep{samuelson1968deviant}. At $\Ggrp=16$, every
+regression target lies in $[-5.48,5.48]$ whatever the reward scale.
+\end{lemma}
+
+\emph{Proof.} The vector $\tilde r$ is orthogonal to $\mathbf{1}$ and has squared
+norm $\Ggrp-1$. The component of $e_i$ orthogonal to $\mathbf{1}$ has norm
+$\sqrt{(\Ggrp-1)/\Ggrp}$, so $|\tilde r_i|\le\sqrt{(\Ggrp-1)/\Ggrp}\sqrt{\Ggrp-1}$;
+and $e_i-e_j\perp\mathbf{1}$ has norm $\sqrt2$, so
+$|\tilde r_i-\tilde r_j|\le\sqrt2\sqrt{\Ggrp-1}$. Equality holds for
+$\tilde r\parallel e_i-\mathbf{1}/\Ggrp$ and $\tilde r\parallel e_i-e_j$. \qed
+
+\begin{lemma}[The in-group standardized reward is an algebraic sigmoid]
+\label{lem:phi}
+Fix the other $\Ggrp-1$ members of a group, with mean $m'$ and sum of squared
+deviations $V'$. A member with reward $r$ has standardized reward
+\[
+  \tilde r=\varphi(r)=\frac{\sqrt{\Ggrp-1}\,c\,t}{\sqrt{V'+c\,t^2}},
+  \qquad t=r-m',\quad c=\frac{\Ggrp-1}{\Ggrp}.
+\]
+If $V'>0$, $\varphi$ is strictly increasing, linear for small $|t|$, and saturates
+at $\pm(\Ggrp-1)/\sqrt{\Ggrp}$; if $V'=0$ it is the step
+$\frac{\Ggrp-1}{\sqrt{\Ggrp}}\mathrm{sign}(t)$. If the others have sample
+standard deviation $s_-$, the slope at $t=0$ is about $1/s_-$ and the knee is at
+$|t|\approx s_-\sqrt{\Ggrp}$: standardization is the reward in units of the
+others' spread, linear out to about $\sqrt{\Ggrp}$ standard deviations and
+clipped beyond (Figure~\ref{fig:squashing}a).
+\end{lemma}
+
+\emph{Proof.} The group mean is $m'+t/\Ggrp$, so $r-\bar r=ct$. The within-group
+sum of squares is $V'+(\Ggrp-1)(t/\Ggrp)^2+c^2t^2=V'+ct^2$. Divide by $\Ggrp-1$,
+take the square root and divide. The slope and knee follow by substituting
+$V'=(\Ggrp-2)s_-^2$. \qed
+
+\paragraph{Theorem~\ref{thm:finiteG}.}
+Write $e_i=h(z_i)-\tilde r_i$. The residual of pair $(i,j)$ is $e_i-e_j$, and
+$\sum_{i<j}(e_i-e_j)^2=\Ggrp\sum_ie_i^2-(\sum_ie_i)^2$ with
+$\sum_ie_i=\sum_ih(z_i)$ because $\sum_i\tilde r_i=0$. The derivative of the group
+loss in $h(z)$ is proportional to
+$\sum_i\mathbf{1}\{z_i=z\}\bigl(\Ggrp h(z)-\Ggrp\tilde r_i-\sum_jh(z_j)\bigr)$.
+By exchangeability, its expectation is
+$\Ggrp q(z)\bigl[(\Ggrp-1)h(z)-\Ggrp\zeta_q(z)-(\Ggrp-1)\E_qh\bigr]$, which vanishes
+if and only if $h(z)=\E_qh+\frac{\Ggrp}{\Ggrp-1}\zeta_q(z)$; this is consistent
+because $\E_q\zeta_q=\E\tilde r_1=0$. The expected loss is a convex quadratic in
+$h$ whose Hessian form, proportional to $\E\sum_i(h(z_i)-\bar h)^2$, vanishes only
+for constant $h$ (full support, $\Ggrp\ge2$), so the minimizer is unique up to the
+constant fixed by normalization. With $\log(\pi/\pi_0)=h/\beta$ this is the
+stated policy.
+(a)~$\zeta_q(z)$ is the expectation, over the other members (whose law does not
+depend on $z$), of $\varphi(r(z))$, which is nondecreasing in $r(z)$ by
+Lemma~\ref{lem:phi}.
+(b)~By Lemma~\ref{lem:bounded}, $|\zeta_q|\le(\Ggrp-1)/\sqrt{\Ggrp}$, so
+$|h-\E_qh|\le\sqrt{\Ggrp}$ and the range of $\log(\pi^+/\pi_0)$ is at most
+$2\sqrt{\Ggrp}/\beta$. Both $\pi^+$ and $\pi_0$ are distributions, so
+$\log(\pi^+/\pi_0)$ takes both signs and its maximum is at most its range; and
+$\KL(\pi^+\|\pi_0)\le\max_z\log(\pi^+/\pi_0)$.
+(c)~As $q\to\delta_{z^\star}$, with probability tending to one all other members
+equal $z^\star$. Then a member $z^\star$ sits in a flat group ($\tilde r=0$) and a
+member $z\ne z^\star$ receives $-(\Ggrp-1)/\sqrt{\Ggrp}$, so by bounded convergence
+$\frac{\Ggrp}{\Ggrp-1}(\zeta_q(z^\star)-\zeta_q(z))\to\sqrt{\Ggrp}$.
+Finally, by the law of large numbers, $m'\to\E_qr$ and $V'/(\Ggrp-1)\to\sigma_q^2$. \qed
+
+\begin{proposition}[$\Ggrp=2$ is online IPO]
+\label{prop:G2}
+For $\Ggrp=2$, $\tilde r_1-\tilde r_2=\sqrt2\,\mathrm{sign}(r_1-r_2)$. Hence
+\rrebel{} with the squared loss and $\Ggrp=2$ minimizes $(h_w-h_l-\sqrt2)^2$ over
+online (winner, loser) pairs, with ties regressed to $0$: the IPO
+loss~\citep{azar2024ipo} with margin $\sqrt2$. Its exact target is
+$\pi^+\propto\pi_0\exp\bigl(\sqrt2\,l_q(z)/\beta\bigr)$, where
+$l_q(z)=\Pr_{z'\sim q}[r(z)>r(z')]-\Pr_{z'\sim q}[r(z)<r(z')]$ is the win-rate
+margin of $z$ against the sampler; with $q=\pi_t$ this is REBEL's self-play
+preference update~\citep{gao2024rebel}. The update depends only on the
+ordering of rewards.
+\end{proposition}
+
+\emph{Proof.} For $\Ggrp=2$, $\hat\sigma=|r_1-r_2|/\sqrt2$ and
+$r_1-\bar r=(r_1-r_2)/2$, so $\tilde r_1=\mathrm{sign}(r_1-r_2)/\sqrt2$ and
+$\zeta_q=l_q/\sqrt2$. Theorem~\ref{thm:finiteG} with $\Ggrp/(\Ggrp-1)=2$ gives the
+target. \qed
+
+\subsection{Trust region, mirror ascent and convergence}
 
 \paragraph{Proposition~\ref{prop:trust}.}
-Let $\mu = \mathbb{E}_{\pi_0}r$ and $\sigma = \sigma_{\pi_0}$, so $r = \mu + \sigma u$
-and $\pi^+ \propto \pi_0 e^{r/(\beta\sigma)} \propto \pi_0 e^{t u}$ with $t = 1/\beta$
-(the constant $\mu/(\beta\sigma)$ is absorbed by the normaliser). The
-normaliser is $e^{\Lambda_u(t)}$, so
-$\mathrm{KL}(\pi^+\|\pi_0) = \mathbb{E}_{\pi^+}[t u] - \Lambda_u(t)$, and the mean
-of $u$ under an exponential tilt is $\Lambda_u'(t)$. This gives
-Eq.~\eqref{eq:th-trust}; both expressions involve only the law of $u$.
-For the constrained characterization, Lemma~\ref{lem:gibbs} (with reward $u$
-and temperature $\beta$) gives, for every $\pi$,
-$\mathbb{E}_\pi u - \beta\,\mathrm{KL}(\pi\|\pi_0) \le
-\mathbb{E}_{\pi^+}u - \beta\,\varepsilon$. So any $\pi$ with
-$\mathrm{KL}(\pi\|\pi_0) \le \varepsilon$ has $\mathbb{E}_\pi u \le
-\mathbb{E}_{\pi^+}u$, and $\mathbb{E}_\pi r = \mu + \sigma\,\mathbb{E}_\pi u$.
-For the expansion, $u$ has mean $0$ and variance $1$, so
-$\Lambda_u(t) = t^2/2 + \gamma t^3/6 + O(t^4)$ and
-$\Lambda_u'(t) = t + \gamma t^2/2 + O(t^3)$, whence
-$t\Lambda_u'(t) - \Lambda_u(t) = t^2/2 + \gamma t^3/3 + O(t^4)$. The plain target
-is the tilt $e^{(\sigma/\beta)u}$, i.e.\ the same formulas with
-$t = \sigma/\beta$. \qed
+Let $\bar r=\E_{\pi_0}r$, so $r=\bar r+\sigma u$ and
+$\pi^+\propto\pi_0e^{r/(\beta\sigma)}\propto\pi_0e^{tu}$ with $t=1/\beta$. The
+normalizer is $e^{\Lambda(t)}$, so $\KL(\pi^+\|\pi_0)=t\E_{\pi^+}u-\Lambda(t)$, and the
+mean of $u$ under the tilt is $\Lambda'(t)$; this gives both identities, which
+involve only the law of $u$. For the constrained form, the KL-regularized
+optimum with reward $u$ and temperature $\beta$ gives, for every $\pi$,
+$\E_\pi u-\beta\KL(\pi\|\pi_0)\le\E_{\pi^+}u-\beta\varepsilon$, so every $\pi$ with
+$\KL\le\varepsilon$ has $\E_\pi u\le\E_{\pi^+}u$. For the expansion, $u$ has mean
+$0$ and variance $1$, so $\Lambda(t)=t^2/2+\gamma t^3/6+O(t^4)$ and
+$t\Lambda'(t)-\Lambda(t)=t^2/2+\gamma t^3/3+O(t^4)$; for Gaussian $u$,
+$\Lambda(t)=t^2/2$ exactly. The plain target is the tilt by $(\sigma/\beta)u$. \qed
 
 \paragraph{Proposition~\ref{prop:mirror}.}
-With the reference at $\pi_k$ and the sampler $q = \pi_k$,
-Theorem~\ref{thm:consistency}(ii) says the window's target is the maximizer of
-$\mathbb{E}_\pi r - \beta\sigma_{\pi_k}\mathrm{KL}(\pi\|\pi_k)$. By
-Lemma~\ref{lem:gibbs} this is $\pi_k e^{r/(\beta\sigma_{\pi_k})}$ up to
-normalization, which is Eq.~\eqref{eq:th-mirror}. The mirror-ascent step with
-the negative-entropy mirror map on the linear objective
-$\langle\pi, r\rangle$ is $\arg\max_\pi\, \eta\langle\pi,r\rangle -
-\mathrm{KL}(\pi\|\pi_k) = \pi_k e^{\eta r}/Z$, the same update. Unrolling the
-product gives $\pi_k \propto \pi_0 e^{T_k r}$. Since $\sigma \le R/2$ with
-$R = \max r - \min r$ (Popoviciu), $\eta_j \ge 2/(\beta R)$, so
-$T_k \ge 2k/(\beta R) \to \infty$. As $T\to\infty$ the Gibbs policy
-$\pi_0 e^{Tr}$ concentrates on $\arg\max r$. \qed
+With reference and sampler $\pi_k$, Theorem~\ref{thm:consistency} gives the
+window target $\pi_ke^{r/(\beta\sigma_{\pi_k})}/Z$, which is the mirror-ascent
+step $\arg\max_\pi\eta\langle\pi,r\rangle-\KL(\pi\|\pi_k)$ with
+$\eta=1/(\beta\sigma_{\pi_k})$. For tabular logits the step adds
+$A/(\beta\sigma)$ to the logits, with $A=r-\E_{\pi_k}r$. With
+$F=\mathrm{diag}(\pi)-\pi\pi^\top$ and $\nabla J=\pi\odot A$, we have $FA=\pi\odot A$
+(since $\pi^\top A=0$), so $A$ is a natural gradient, and
+$A^\top FA=\mathrm{Var}_\pi(r)=\sigma^2$; the step therefore has Fisher length
+$1/\beta$. Unrolling, $\pi_k\propto\pi_0e^{T_kr}$ with $T_k=\sum_{j<k}\eta_j$. Since
+$\sigma\le R/2$ (Popoviciu), $\eta_j\ge2/(\beta R)$, so $T_k\to\infty$ and the
+iterates concentrate on $\arg\max r$. \qed
 
-\paragraph{Proposition~\ref{prop:balance}.}
-At the window start all log-ratios are zero, so the residual is
-$-[r(z) - r(z')]/s$ with $z, z'$ i.i.d.\ from $q$. For $\ell_2$,
-$\mathbb{E}[(r - r')^2]/s^2 = 2\,\mathrm{Var}_q(r)/s^2$, which is $2\sigma^2$ for
-$s = 1$ and $2$ for $s = \sigma$. For $\ell_1$,
-$\mathbb{E}|r - r'|/s = \sigma\,\mathbb{E}|u - u'|/s$. \qed
+\begin{lemma}[Properties of $\zeta$]
+\label{lem:zeta}
+For every sampler $q$: (i)~$\E_q\zeta_q=0$; (ii)~$|\zeta_q|\le(\Ggrp-1)/\sqrt{\Ggrp}$;
+(iii)~$\E_q\zeta_q^2\le(\Ggrp-1)/\Ggrp$; (iv)~for every $z^\star\in\arg\max r$,
+$\zeta_q(z^\star)\ge\kappa_\Ggrp(J^\star-\E_qr)/R$ with
+$\kappa_\Ggrp=2((\Ggrp-1)/\Ggrp)^{3/2}$.
+\end{lemma}
+
+\emph{Proof.} (i)~$\E_q\zeta_q=\E\tilde r_1=\frac1\Ggrp\E\sum_i\tilde r_i=0$.
+(ii)~Lemma~\ref{lem:bounded}. (iii)~By Jensen,
+$\E_q\zeta_q^2\le\E\tilde r_1^2=\frac1\Ggrp\E\sum_i\tilde r_i^2\le\frac{\Ggrp-1}{\Ggrp}$.
+(iv)~For $z_1=z^\star$, $r^\star-m'\ge0$. By Popoviciu's inequality the group's
+sample variance is at most $\frac{\Ggrp}{\Ggrp-1}\frac{R^2}{4}$, so
+$\tilde r_1=c(r^\star-m')/\hat\sigma\ge\frac2R\bigl(\frac{\Ggrp-1}{\Ggrp}\bigr)^{3/2}(r^\star-m')$,
+which also holds for flat groups. Take expectations and use $\E m'=\E_qr$. \qed
+
+\paragraph{Theorem~\ref{thm:rate}.}
+By Theorem~\ref{thm:finiteG} with $q=\pi_0=\pi_t$, exact windows give
+$\pi_{t+1}=\pi_te^{\eta\zeta_t}/Z_t$ with $\eta=\Ggrp/((\Ggrp-1)\beta)$ and
+$\zeta_t=\zeta_{\pi_t}$. For any comparator $p$,
+$\KL(p\|\pi_{t+1})-\KL(p\|\pi_t)=-\eta\E_p\zeta_t+\log Z_t$. Since
+$\eta\zeta_t\le\eta(\Ggrp-1)/\sqrt{\Ggrp}=\sqrt{\Ggrp}/\beta\le1$ and $e^a\le1+a+a^2$
+for $a\le1$, Lemma~\ref{lem:zeta}(i,iii) gives
+$\log Z_t\le\log(1+\eta^2(\Ggrp-1)/\Ggrp)\le\eta^2(\Ggrp-1)/\Ggrp$. Summing over
+$t<T$, $\sum_t\E_p\zeta_t\le\KL(p\|\pi_0)/\eta+\eta T(\Ggrp-1)/\Ggrp$. Take
+$p=\delta_{z^\star}$, so $\KL(p\|\pi_0)=\ln|\mathcal{Z}|$, apply
+Lemma~\ref{lem:zeta}(iv), and substitute $\eta$. Minimizing $a\beta+1/\beta$ with
+$a=(\Ggrp-1)\ln|\mathcal{Z}|/(\Ggrp T)$ gives $2\sqrt a/\kappa_\Ggrp=\frac{\Ggrp}{\Ggrp-1}\sqrt{\ln|\mathcal{Z}|/T}$,
+and the tuned $\beta$ satisfies $\beta\ge\sqrt{\Ggrp}$ when $T\ge(\Ggrp-1)\ln|\mathcal{Z}|$.
+For monotonicity, $\pi_{t+1}(z)/\pi_t(z)\propto e^{\eta\zeta_t(z)}$ is nondecreasing in
+$r(z)$ by Theorem~\ref{thm:finiteG}(a), so by Harris' inequality
+$\Pr_{\pi_{t+1}}(r\ge a)\ge\Pr_{\pi_t}(r\ge a)$ for every $a$: the reward under
+$\pi_{t+1}$ dominates that under $\pi_t$ stochastically, and in particular
+$\pi_t(\arg\max r)$ is nondecreasing. \qed
+
+\begin{proposition}[REBEL pays the scale ratio]
+\label{prop:separation}
+Let $\kappa(\ctx)=\max_{\ctx'}R(\ctx')/R(\ctx)$. For unstandardized exact windows
+$\pi_{t+1}\propto\pi_te^{r/\beta}$, the analysis of Theorem~\ref{thm:rate} requires
+one shared $\beta\ge\max R$ and, at its best $\beta$, bounds the average relative
+suboptimality by $\frac{\kappa(\ctx)+1/\kappa(\ctx)}{2}\sqrt{\ln|\mathcal{Z}|/T}$.
+If every context is held to the same per-window budget $b$ on the range of
+$\log(\pi_{t+1}/\pi_t)$, a two-prompt context needs $\kappa(\ctx)\ln(1/\varepsilon-1)/b$
+windows to reach relative suboptimality $\varepsilon$ without standardization,
+and at most $\lceil\sqrt{\Ggrp}\sqrt{\Ggrp/(\Ggrp-1)}\ln(1/\varepsilon-1)/b\rceil$ with it.
+\end{proposition}
+
+\emph{Proof.} For plain windows the same inequality holds with $\eta=1/\beta$ and
+$\zeta_t$ replaced by $A_t=r-J_t$, where $|A_t|\le R(\ctx)$ and
+$\E_{\pi_t}A_t^2\le R(\ctx)^2/4$. The condition $\eta|A_t|\le1$ in every context
+requires $\beta\ge\max R$, and the bound becomes
+$\frac{\beta\ln|\mathcal{Z}|}{TR(\ctx)}+\frac{R(\ctx)}{4\beta}$; at
+$\beta=\max R\sqrt{T/(4\ln|\mathcal{Z}|)}$ it equals
+$\frac{\kappa+1/\kappa}{2}\sqrt{\ln|\mathcal{Z}|/T}$. For the budget statement, the
+plain window changes $\log\pi$ by $r/\beta+\mathrm{const}$, whose range is
+$R(\ctx)/\beta$, so a common budget $b$ needs $\beta\ge\max R/b$, and a
+two-prompt context gains $R(\ctx)/\beta=b/\kappa$ in log-odds per window. The
+standardized window has range at most $2\sqrt{\Ggrp}/\beta$
+(Theorem~\ref{thm:finiteG}(b)), so $\beta=2\sqrt{\Ggrp}/b$ is admissible. In a
+two-prompt context, conditioning on the number $j$ of better prompts among the
+other members, the log-odds gain $\frac{\Ggrp}{(\Ggrp-1)\beta}(\zeta(\text{better})-\zeta(\text{worse}))$
+is an average of in-group gaps
+$D(k)=\sqrt{\Ggrp(\Ggrp-1)/(k(\Ggrp-k))}\ge2\sqrt{(\Ggrp-1)/\Ggrp}$, so it is at least
+$2\sqrt{(\Ggrp-1)/\Ggrp}/\beta$. Relative suboptimality after log-odds $L$ from a
+uniform start is $1/(1+e^L)$. \qed
+
+\paragraph{Remark on Proposition~\ref{prop:penalty}.} In part~(i), the exact
+multiplier $\mu^\star$ is the one at which $C(\pi_{\mu^\star})=\tau$ for the Gibbs
+family $\pi_\mu\propto\pi_0e^{(\bar s+\mu\bar c)/\alpha}$.
+
+\subsection{Noise, GRPO and the constraint}
 
 \paragraph{Proposition~\ref{prop:symm}.}
-Let $\eta = (\epsilon_i - \epsilon_j)/s$. In case (a) the pair
-$(\epsilon_i, \epsilon_j)$ is exchangeable, so $\eta$ and $-\eta$ have the same
-law. In case (b), $-\eta = [(-\epsilon_i) - (-\epsilon_j)]/s$ has the same law
-as $\eta$ because each $\epsilon$ is symmetric and they are independent.
-Let $\Delta = [r(z_i) - r(z_j)]/s$ and $f(h) = \mathbb{E}\,d(h - \Delta - \eta)$.
-Then $f(\Delta + v) = \mathbb{E}\,d(v - \eta) = \mathbb{E}\,d(v + \eta) =
-\mathbb{E}\,d(-v - \eta) = f(\Delta - v)$, using first the symmetry of $\eta$
-and then the evenness of $d$. A convex function symmetric about $\Delta$ is
-minimized at $\Delta$:
-$f(\Delta) \le \tfrac12 f(\Delta + v) + \tfrac12 f(\Delta - v) = f(\Delta+v)$,
-with strict inequality if $d$ is strictly convex. For $d = |\cdot|$ the
-minimizers are the medians of $\Delta + \eta$, a single point if $\eta$ has
-positive density at $0$. For the pointwise contrast,
-$\arg\min_h \mathbb{E}|h - r - \epsilon| = r + \mathrm{median}(\epsilon)$, and
-$\mathrm{median}(\epsilon) \ne \mathbb{E}\epsilon = 0$ for skewed noise. \qed
+Let $\eta=(\epsilon_i-\epsilon_j)/\varsigma$. In the i.i.d.\ case the pair is
+exchangeable, so $\eta$ and $-\eta$ have the same law; in the symmetric case
+$-\eta=[(-\epsilon_i)-(-\epsilon_j)]/\varsigma$ has the law of $\eta$ by symmetry and
+independence. With $\Delta=[r(z_i)-r(z_j)]/\varsigma$ and
+$f(h)=\E\,d(h-\Delta-\eta)$, we get $f(\Delta+v)=\E\,d(v-\eta)=\E\,d(v+\eta)=f(\Delta-v)$
+by the symmetry of $\eta$ and the evenness of $d$. A convex function symmetric
+about $\Delta$ is minimized at $\Delta$, strictly if $d$ is strictly convex; for
+$d=|\cdot|$ the minimizers are the medians of $\Delta+\eta$, a single point if
+$\eta$ has positive density at $0$. For the pointwise contrast,
+$\arg\min_h\E|h-r-\epsilon|=r+\mathrm{median}(\epsilon)\ne r$ for skewed noise. \qed
 
-\paragraph{Lemma~\ref{lem:bounded}.}
-With $\bar x$ the group mean and $\hat s^2 = \sum_k (x_k - \bar x)^2/(G-1)$,
-$(x_i - x_j)^2 \le 2(x_i - \bar x)^2 + 2(x_j - \bar x)^2
-\le 2\sum_k (x_k - \bar x)^2 = 2(G-1)\hat s^2$. Equality holds when
-$x_i - \bar x = -(x_j - \bar x)$ and every other $x_k = \bar x$. \qed
+\begin{proposition}[A reliability-weighted trust region]
+\label{prop:reliability}
+Let observed rewards be $\hat r=r+\epsilon$ with $\E[\epsilon\mid z]=0$,
+$\mathrm{Var}(\epsilon\mid z)=v(z)$, and noise independent across members. For
+large groups, $\hat\sigma^2\to\mathrm{Var}_q(r)+\E_qv$, the standardized target is
+$\pi_0e^{r/(\beta\hat\sigma)}/Z$, and with $q=\pi_0$
+$\KL(\pi\|\pi_0)=\varrho^2/(2\beta^2)+O(\beta^{-3})$, where
+$\varrho^2=\mathrm{Var}_q(r)/(\mathrm{Var}_q(r)+\E_qv)\in[0,1]$ is the reward's
+reliability. For a Monte Carlo reward over $N$ rewrites, $v=v_1/N$, so the
+trust region grows with $N$.
+\end{proposition}
+
+\emph{Proof.} By the law of total variance $\mathrm{Var}(\hat r)=\mathrm{Var}_q(r)+\E_qv$.
+The pairwise target $(\hat r-\hat r')/\hat\sigma$ has conditional mean (and,
+under symmetric noise, conditional median) $(r-r')/\hat\sigma$, which is
+realizable and hence the minimizer (Proposition~\ref{prop:symm}). The KL of the
+tilt by $tr$ is $\frac{t^2}{2}\mathrm{Var}_q(r)+O(t^3)$ with $t=1/(\beta\hat\sigma)$. \qed
 
 \paragraph{Proposition~\ref{prop:firstorder} and Corollary~\ref{cor:grpo}.}
-With $\ell_i = \beta[\log\pol(z_i) - \log\polref(z_i)]$,
-$g_i = \nabla_\theta\log\pol(z_i)$, and $\Delta_{ij} = \tilde r_i - \tilde r_j$,
-the implemented loss (mean reduction over the $SP$ pair entries) has gradient
-$\frac{\beta}{SP}\sum\sum_{i<j}\psi(e_{ij})(g_i - g_j)$ with
-$e_{ij} = (\ell_i - \ell_j) - \Delta_{ij}$. At a window start
-$e_{ij} = -\Delta_{ij}$, and $\psi$ is odd, so $\psi(e_{ij}) = -\psi(\Delta_{ij})$.
-Regrouping by index,
-$\sum_{i<j}\psi(\Delta_{ij})(g_i - g_j) = \sum_i g_i\sum_{j\ne i}\psi(\Delta_{ij})$,
-since for $j < i$ the term $-\psi(\Delta_{ji})g_i = \psi(\Delta_{ij})g_i$. This
-is Eq.~\eqref{eq:th-firstorder}.
-For $d(e) = e^2$, $\psi(e) = 2e$ and
-$\sum_{j\ne i}2(\tilde r_i - \tilde r_j) = 2G(\tilde r_i - \overline{\tilde r})$.
-Because $\tilde r = r/\hat s$, this equals $2G(r_i - \bar r)/\hat s = 2GA_i$.
-For $d = |\cdot|$, $\psi = \mathrm{sign}$ (with $\mathrm{sign}(0) = 0$, the
-subgradient autograd uses), and
-$\sum_j \mathrm{sign}(r_i - r_j) = (\mathrm{rank}_i - 1) - (G - \mathrm{rank}_i)$.
-Oddness of $\psi$ gives $\sum_i u_i = 0$.
-For the corollary, the GRPO loss with $\beta_{\mathrm{KL}}=0$ and ratio $\equiv 1$
-is a mean over $SGL$ token entries, with gradient
-$-\frac{1}{SGL}\sum A_i g_i$, using $\sum_t \nabla\log\pol(z_{i,t}) = g_i$.
-The \rrebel{}-$\ell_2$-std gradient is $-\frac{2\beta G}{SP}\sum A_i g_i$, and
-the ratio of the two is $2\beta G^2L/P = 4\beta GL/(G-1)$. Adam maps
-$g \mapsto cg$ to $m\mapsto cm$, $v\mapsto c^2v$, so its step
-$m/(\sqrt v + \epsilon)$ is unchanged up to $\epsilon$. \qed
+With $g_i=\nabla_\theta\log\pol(z_i)$ and $\Delta_{ij}=\tilde r_i-\tilde r_j$, the
+loss (mean over the $SP$ pairs) has gradient
+$\frac{\beta}{SP}\sum\sum_{i<j}\psi(e_{ij})(g_i-g_j)$ with
+$e_{ij}=(\logratio(z_i)-\logratio(z_j))-\Delta_{ij}$. At a window start
+$e_{ij}=-\Delta_{ij}$, and $\psi$ is odd, so $\psi(e_{ij})=-\psi(\Delta_{ij})$.
+Regrouping by index, $\sum_{i<j}\psi(\Delta_{ij})(g_i-g_j)=\sum_ig_i\sum_{j\ne i}\psi(\Delta_{ij})$.
+For $d(e)=e^2$, $\psi(e)=2e$ and $\sum_{j\ne i}2(\tilde r_i-\tilde r_j)=2\Ggrp\tilde r_i$.
+For $d=|\cdot|$, $\psi=\mathrm{sign}$, and $\sum_j\mathrm{sign}(r_i-r_j)=2\,\mathrm{rank}_i-(\Ggrp+1)$.
+For the corollary, single-update GRPO with $\beta_{\mathrm{KL}}=0$ is a mean over
+$S\Ggrp L$ token terms with gradient $-\frac{1}{S\Ggrp L}\sum_i\tilde r_ig_i$, while
+\rrebel{}-$\ell_2$-std has $-\frac{2\beta\Ggrp}{SP}\sum_i\tilde r_ig_i$; their ratio
+is $2\beta\Ggrp^2L/P=4\beta\Ggrp L/(\Ggrp-1)$. Adam maps $g\mapsto cg$ to
+$m\mapsto cm$, $v\mapsto c^2v$, leaving $m/(\sqrt v+\epsilon)$ unchanged up to
+$\epsilon$ (and provided gradient clipping is inactive). \qed
 
-\paragraph{Lemma~\ref{lem:cluster}.}
-The point for a floor is $\frac1n\sum_x(\bar c(x,z^\star(x,\lmb)),
-\bar s(x,z^\star(x,\lmb)))$, a function of the assignment
-$x \mapsto z^\star(x,\lmb)$ alone. If the assignment does not depend on $x$,
-there are at most $K$ assignments. If $z^\star$ maximizes a reward that is
-continuous in $\lmb$, the maximizer can change between two floors only if the
-order of two prompts' rewards changes between them, that is, only if some
-difference $r_\lmb(x,z) - r_\lmb(x,z')$ changes sign. \qed
+\begin{proposition}[Natural GRPO]
+\label{prop:gnfinite}
+For one group at a window start, let $g_i=\nabla_\theta\log\pol(z_i)$ and
+$\hat C=\sum_i(g_i-\bar g)(g_i-\bar g)^\top$. The minimum-norm Gauss--Newton step of
+the standardized squared-loss regression is
+$\hat\delta=\frac1\beta\hat C^{\dagger}\sum_i\tilde r_ig_i$, GRPO's policy gradient
+preconditioned by the in-group score covariance. If the centered scores span
+$\Ggrp-1$ dimensions, the linearized fit interpolates the targets, and the
+in-group standard deviation of the change in $\log\pol$ is exactly $1/\beta$,
+whatever the reward scale (for unstandardized regression it is
+$\hat\sigma/\beta$).
+\end{proposition}
+
+\emph{Proof.} Linearize $\logratio(z_i)\approx\beta g_i^\top\delta$. Using
+$\sum_{i<j}(g_i-g_j)(g_i-g_j)^\top=\Ggrp\hat C$ and
+$\sum_{i<j}(g_i-g_j)(\tilde r_i-\tilde r_j)=\Ggrp\sum_i\tilde r_ig_i$, the normal
+equations are $\beta^2\Ggrp\hat C\delta=\beta\Ggrp\sum_i\tilde r_ig_i$. If the
+centered scores have rank $\Ggrp-1$, the system $\beta(g_i-\bar g)^\top\delta=\tilde r_i$
+is consistent (both sides sum to zero), so the least-squares solution has zero
+residual and the changes $\beta g_i^\top\hat\delta$ have in-group sample
+standard deviation $\hat\sigma_{\tilde r}=1$. \qed
+
+\begin{lemma}[Deterministic menus cluster the curve]
+\label{lem:cluster}
+Suppose the policy deterministically emits $z^\star(x,\lmb)\in\mathcal{M}$ with
+$|\mathcal{M}|=m$. If $z^\star$ does not depend on $x$, the curve has at most $m$
+distinct points. If $z^\star(x,\lmb)=\arg\max_{z\in\mathcal{M}}r_\lmb(x,z)$ for a
+reward continuous in $\lmb$, two floors share a point unless some
+$r_\lmb(x,z)-r_\lmb(x,z')$ changes sign between them.
+\end{lemma}
+
+\emph{Proof.} The point for a floor is
+$\frac1n\sum_x(\bar c(x,z^\star(x,\lmb)),\bar s(x,z^\star(x,\lmb)))$, a function of
+the assignment $x\mapsto z^\star(x,\lmb)$ alone; an input-independent assignment
+takes at most $m$ values, and the maximizer changes only where the order of two
+prompts' rewards changes. \qed
 
 \paragraph{Proposition~\ref{prop:eps}.}
-$\{\pi : C(\pi) \ge \tau\}$ is the intersection of the simplex with one
-half-space, and $S$ is linear, so an optimum is attained at a vertex of this
-polytope. Its vertices are point masses on prompts with $\bar c_z \ge \tau$ and
-two-point mixtures lying on the hyperplane $C(\pi) = \tau$, which gives the
-support bound. The set of attainable $(C(\pi), S(\pi))$ is the convex hull of
-the points $(\bar c_z, \bar s_z)$, so $\max\{S : C = t\}$ is the upper concave
-envelope $U(t)$, and $V(\tau) = \max_{t \ge \tau} U(t)$. Now let $\tau > c_0$
-and suppose an optimal $\pi$ had $C(\pi) > \tau$. Let $z_0$ be a prompt of
-maximal sentiment, so $\bar c_{z_0} \le c_0 < \tau$. If $S(\pi) <
-\bar s_{z_0}$, the mixture $(1-\epsilon)\pi + \epsilon\delta_{z_0}$ is still
-feasible for small $\epsilon$ and has larger $S$, a contradiction. Otherwise
-$\pi$ is supported on maximal-sentiment prompts, so $C(\pi) \le c_0 < \tau$, also
-a contradiction. Hence $C(\pi) = \tau$ and $V(\tau) = U(\tau)$. $U$ is
-concave, so $V$ is concave and continuous on the interior of
-$(c_0, c_{\max}]$. It is continuous at $c_{\max}$ because $U$ is upper
-semicontinuous on a polytope. It is non-increasing because the feasible sets are
-nested. For $\tau \le c_0$ the maximal-sentiment policy is feasible, so
-$V(\tau) = U(c_0)$. \qed
+$\{\pi:C(\pi)\ge\tau\}$ is the simplex intersected with one half-space and $S$ is
+linear, so an optimum is attained at a vertex: a point mass on a prompt with
+$\bar c_z\ge\tau$ or a two-point mixture on the hyperplane $C(\pi)=\tau$. The
+attainable $(C,S)$ pairs form the convex hull of the points, so
+$\max\{S:C=t\}=U(t)$ and $V(\tau)=\max_{t\ge\tau}U(t)$. Let $\tau>c_0$ and suppose
+an optimal $\pi$ had $C(\pi)>\tau$. Let $z_0$ have maximal style, so
+$\bar c_{z_0}\le c_0<\tau$. If $S(\pi)<\bar s_{z_0}$, mixing in a small weight of
+$z_0$ stays feasible and increases $S$; otherwise $\pi$ is supported on
+maximal-style prompts and $C(\pi)\le c_0<\tau$. Both contradict the assumption,
+so $C(\pi)=\tau$ and $V(\tau)=U(\tau)$. For $\tau\le c_0$ the maximal-style policy
+is feasible and $V(\tau)=U(c_0)$. \qed
 
 \paragraph{Proposition~\ref{prop:penalty}.}
-(i) $S$ is linear, $(\tau - C)_+^2$ is a convex function of a linear map, and
-$\mathrm{KL}(\cdot\,\|\,\pi_0)$ is strictly convex, so the objective is
-strictly concave and has a unique maximizer. The maximizer is interior,
-because the KL term's derivative diverges at the boundary. Stationarity on the
-simplex reads
-$\bar s_z + \nu(\tau - C(\pi))_+\,\bar c_z - \beta(\log\frac{\pi_z}{\pi_{0,z}} + 1) =
-\text{const}$, which is the Gibbs form with $\mu = \nu(\tau - C(\pi))_+$.
-Along the Gibbs family, $\frac{d}{d\mu}C(\pi_\mu) =
-\mathrm{Var}_{\pi_\mu}(\bar c)/\beta \ge 0$. Hence
-$h(\mu) = \mu - \nu(\tau - C(\pi_\mu))_+$ is strictly increasing, with
-$h(0) \le 0$ and $h(\mu) \to \infty$, so it has exactly one root $\mu_\nu$. At
-the root, $(\tau - C)_+ = \mu_\nu/\nu$. If $C(\pi_0) \ge \tau$ then
-$\mu_\nu = \mu^\star = 0$. Otherwise suppose $\mu_\nu > \mu^\star$: by
-monotonicity $C(\pi_{\mu_\nu}) \ge C(\pi_{\mu^\star}) = \tau$, so
-$\mu_\nu = \nu(\tau - C)_+ = 0$, a contradiction. Hence $\mu_\nu \le \mu^\star$.
-(ii) The attainable pairs are the convex hull of the points, and $F$ depends
-on $\pi$ only through $(C,S)$, so $\max F = \max_t\,[\,U(t) - \frac{\nu}{2}(\tau
-- t)_+^2\,]$. This is the maximum of a concave function of one variable. For
-$t > \tau$ it equals $U(t)$, which is non-increasing for $t \ge c_0$, so the
-maximizer satisfies $t^\star \le \tau$ when $\tau > c_0$. The first-order
-condition $0 \in \partial U(t^\star) + \nu(\tau - t^\star)$ gives the
-shortfall. Realizing $U(t^\star)$ needs at most two prompts, as in
-Proposition~\ref{prop:eps}.
-(iii) $\partial F/\partial\pi_z = \bar s_z - \nu(\tau - C)_+\cdot(-\bar c_z)$. In
-Eq.~\eqref{eq:reward-exp}, $\mu_g$ and $\tau$ are constant within a group, so
-$r_i$ differs from $\bar s_{z_i} + \mu_g\bar c_{z_i}$ by the per-group constant
-$-\mu_g\tau$. The implementation's division by $1 + \mu_g$ is a per-group
-positive scale. Both are removed by standardization, by
-Lemma~\ref{lem:invariance}. \qed
+(i)~$S$ is linear, $(\tau-C)_+^2$ is convex in $\pi$, and the KL term is strictly
+convex, so the objective is strictly concave with a unique, interior maximizer.
+Stationarity on the simplex reads
+$\bar s_z+\nu(\tau-C(\pi))_+\bar c_z-\alpha(\log\frac{\pi_z}{\pi_{0,z}}+1)=\text{const}$,
+the Gibbs form with $\mu=\nu(\tau-C(\pi))_+$. Along the Gibbs family
+$\frac{d}{d\mu}C(\pi_\mu)=\mathrm{Var}_{\pi_\mu}(\bar c)/\alpha\ge0$, so
+$\mu\mapsto\mu-\nu(\tau-C(\pi_\mu))_+$ is strictly increasing from a non-positive
+value to $\infty$ and has exactly one root $\mu_\nu$, at which
+$(\tau-C)_+=\mu_\nu/\nu$. If $\mu_\nu>\mu^\star$, monotonicity gives
+$C(\pi_{\mu_\nu})\ge\tau$, so $\mu_\nu=0$, a contradiction.
+(ii)~$F$ depends on $\pi$ only through $(C,S)$, whose attainable set is the convex
+hull, so $\max F=\max_t[U(t)-\frac\nu2(\tau-t)_+^2]$, a concave problem in one
+variable. For $t>\tau$ the objective is $U(t)$, non-increasing for $t\ge c_0$, so
+$t^\star\le\tau$ when $\tau>c_0$, and the first-order condition
+$0\in\partial U(t^\star)+\nu(\tau-t^\star)$ gives the shortfall; realizing
+$U(t^\star)$ needs at most two prompts.
+(iii)~$\partial F/\partial\pi_z=\bar s_z+\nu(\tau-C)_+\bar c_z$. In
+Eq.~\eqref{eq:reward-exp}, $\mu_g$ and $\tau$ are constant within a group, so $r_i$
+differs from $\hat s_i+\mu_g\hat c_i$ by the per-group constant $-\mu_g\tau$, which
+standardization removes, as it does the implementation's division of $r_i$ by
+$1+\mu_g$ (Lemma~\ref{lem:invariance}). \qed
 
-\section{Choosing the multiplier: a simulation}
-\label{app:sim}
+% ===========================================================================
+\section{Further theoretical results}
+\label{app:theory-extra}
 
-\texttt{analysis/constraint\_sim.py} simulates \rrebel{}-std on the real
-statistics of the $48$ prompts that account for at least $98\%$ of the four
-Reward~I policies' test-split choices. It uses their per-sentence mean content
-and sentiment and their per-sample spread over $N=50$ task-model samples, on
-five randomly chosen test sentences. Each window moves $\log\pi$ a
-fraction (the \emph{step}) of the way to the window's target
-$\pi\,e^{\tilde r/\beta}$, $\beta = 0.5$, with $\tilde r$ standardized within
-groups of $G = 16$ prompts drawn from $\pi$. The full target corresponds to
-step~$1$. The measured logit growth of the trained Reward~I policies
-corresponds to a step of about $0.05$. Table~\ref{tab:sim} reports, over the
-binding floors $\tau = 30$--$90$, the mean and worst distance of
-$\mathbb{E}[c]$ from the floor, the number of distinct points among the $20$
-floors, the hypervolume, and the largest standard deviation of $\mathbb{E}[c]$
-over the last $20$ windows (``late wobble''). The proportional rule, with
-$\nu = 5$, is the rule used in our experiments.
+\paragraph{Standardization balances the amortized objective.}
+At a window start (all log-ratios zero), the squared loss of a group averaged
+over its pairs equals $2\hat\sigma^2$ without standardization and exactly $2$
+with it, for every non-flat group, because
+$\sum_{i<j}(x_i-x_j)^2=\Ggrp(\Ggrp-1)\hat\sigma_x^2$. A shared,
+$\lmb$-conditioned network trained without standardization therefore weights
+each context by its reward variance and spends its capacity on the
+high-variance end of the floor range; with standardization every context
+contributes equally.
+
+\paragraph{On-policy sampling and fixed points.}
+In the implementation the sampler is the moving policy, so the target is
+self-referential. For large groups this can fail: with two prompts whose
+rewards differ by $\Delta$, a uniform reference and on-policy sampling,
+$\sigma_\pi=\Delta\sqrt{p(1-p)}$ and a self-consistent fixed point
+$\pi\propto\pi_0e^{r/(\beta\sigma_\pi)}$ requires $\beta\omega=2\cosh(\omega/2)$ in
+the log-odds $\omega$, which is solvable if and only if
+$\beta\ge\min_{s>0}\cosh(s)/s\approx1.509$. Below that, the target log-odds
+always exceed the current ones and the regression drives the policy to a point
+mass. Finite groups repair this: the map
+$q\mapsto\pi_0\exp(\frac{\Ggrp}{\Ggrp-1}\zeta_q/\beta)/Z_q$ is continuous on the
+simplex ($\zeta_q$ is a polynomial in $q$), so it has a fixed point by Brouwer's
+theorem, and every fixed point obeys the trust region of
+Theorem~\ref{thm:finiteG}(b). In the two-prompt example at $\Ggrp=16$ and
+$\beta=\frac12$ the fixed point has log-odds $7.99$, inside the bound $16$.
+Finite group size is thus not an approximation error: it is what keeps
+on-policy standardization a trust region.
+
+\paragraph{An agnostic regret bound.}
+REBEL's main guarantee~\citep[Theorem~1]{gao2024rebel} bounds regret under a
+regression-error assumption. Its proof never uses that the reward is the same
+at every iteration, so it applies to the standardized reward $r/\sigma_t$. Draw
+groups from $\nu_t=\frac12(\pi_t+\mu)$ for a fixed full-support $\mu$, let
+$\sigma_t(\ctx)$ be the standard deviation of $r$ under $\nu_t$, and let
+$f_t=\beta\ln(\pi_{t+1}/\pi_t)$. Suppose
+$\E_\ctx\E_{z,z'\sim\nu_t}\bigl(f_t(z)-f_t(z')-\frac{r(z)-r(z')}{\sigma_t}\bigr)^2\le\varepsilon$
+for all $t$. With $\Delta_t=f_t-r/\sigma_t$, $g_t=r/\sigma_t+\Delta_t-\E_{\nu_t}\Delta_t$,
+$A_t=g_t-\E_{\pi_t}g_t$ and $|A_t|\le A$, a uniform $\pi_0$ and
+$\beta=A\sqrt{T/\ln|\mathcal{Z}|}$, every comparator $\pi^\star$ satisfies
+\[
+  \frac1T\sum_{t<T}\E_\ctx\Bigl[\frac{J_{\pi^\star}(\ctx)-J_t(\ctx)}{\sigma_t(\ctx)}\Bigr]
+  \le2A\sqrt{\frac{\ln|\mathcal{Z}|}{T}}+\sqrt{6\,C_{\mu\to\pi^\star}\varepsilon},
+  \qquad C_{\mu\to\pi^\star}=\max_{\ctx,z}\frac{\pi^\star(z\mid\ctx)}{\mu(z\mid\ctx)}.
+\]
+\emph{Proof sketch.} (1)~For i.i.d.\ $z,z'\sim\nu_t$,
+$\E(\Delta_t(z)-\Delta_t(z'))^2=2\E_{\nu_t}(\Delta_t-\E_{\nu_t}\Delta_t)^2$; since
+$\pi_t\le2\nu_t$, the same centered second moment under $\pi_t$ is at most
+$\varepsilon$ on average over contexts. (2)~$\pi_{t+1}\propto\pi_te^{A_t/\beta}$ with
+$|A_t|/\beta\le1$ and $\E_{\pi_t}A_t=0$, so the mirror-descent inequality of
+Theorem~\ref{thm:rate} gives $\sum_t\E_{\pi^\star}A_t\le2A\sqrt{T\ln|\mathcal{Z}|}$ in
+every context. (3)~$(J_{\pi^\star}-J_t)/\sigma_t=\E_{\pi^\star}A_t^\star$ with
+$A_t^\star=r/\sigma_t-\E_{\pi_t}r/\sigma_t$, and $\E_{\nu_t}(A_t^\star-A_t)^2\le6\E_{\nu_t}(\Delta_t-\E_{\nu_t}\Delta_t)^2$;
+Cauchy--Schwarz with $\pi^\star\le2C_{\mu\to\pi^\star}\nu_t$ bounds
+$\E_\ctx\E_{\pi^\star}(A_t^\star-A_t)$ by $\sqrt{6C_{\mu\to\pi^\star}\varepsilon}$.
+(4)~Average over $\ctx$ and $t$. \qed
+
+Every quantity here is in each context's own units: the regression error
+$\varepsilon$ is standardized, so a regressor cannot satisfy the assumption by
+fitting large-scale contexts and ignoring the rest, and $A=O(1)$ because the
+mixture keeps $\sigma_t\ge\sigma_\mu/\sqrt2$. REBEL's bound is in raw reward
+units, where both $A$ and $\varepsilon$ are dominated by the largest-scale
+contexts.
+
+\paragraph{Where the theory departs from the implementation.}
+The results concern idealized windows. The implementation divides by a
+$16$-sample standard deviation (Theorem~\ref{thm:finiteG} treats this exactly for
+the squared loss; for $\ell_1$ and Huber we verify numerically that the
+finite-group minimizer is also rank-preserving and inside the same trust
+region), samples prompts with top-$k$ truncation (so Theorem~\ref{thm:consistency}
+identifies the policy only on the sampler's support), lets the sampler drift
+within a window, runs a finite number of Adam steps per window, and shares
+parameters across contexts. Proposition~\ref{prop:penalty} likewise describes
+converged windows of a nonparametric policy with an exact multiplier, whereas
+ours is estimated from $16$ prompts.
+
+\paragraph{Does the choice between $\ell_1$ and Huber matter for settling?}
+Within a window the residual-based advantage decays to zero only if
+$\psi(e)\to0$ as $e\to0$, which holds for $\ell_2$, Huber and Cauchy but not for
+$\ell_1$. In the deterministic population limit, constant-step Adam on the $\ell_1$
+loss therefore stalls at a small error floor while Huber converges ($8\times10^{-9}$
+against $3\times10^{-11}$ nats in our toy problem). With sampled groups and noisy
+rewards the distinction disappears: the stationary jitter of the two fits is
+indistinguishable ($5.1\times10^{-5}$ against $6.5\times10^{-5}$ nats), because
+gradient noise dominates. We therefore do not attribute the empirical
+differences between the two losses to this property.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{theory_toy.pdf}
+\caption{Propositions~\ref{prop:trust} and~\ref{prop:mirror} on a toy problem
+(Gaussian-shaped rewards, $\beta=0.5$, computed exactly; $|\mathcal{Z}|=400$
+left, $200$ right). \textbf{Left:} KL from the reference to the one-window
+target for rewards of identical shape and different scale $\sigma$. The
+standardized target moves the same distance at every scale; the plain target
+ranges from no movement to collapse onto a point mass. \textbf{Right:} mass on
+the best prompt across windows. The three standardized trajectories
+($\sigma=0.01,1,100$) coincide; plain regression saturates in one window at
+$\sigma=100$ and barely moves in $40$ windows at $\sigma=0.01$.}
+\label{fig:theory-toy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[t]{0.56\textwidth}
+\includegraphics[width=\textwidth]{squashing.pdf}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.42\textwidth}
+\includegraphics[width=\textwidth]{separation.pdf}
+\end{subfigure}
+\caption{\textbf{Left (a, b):} (a)~the in-group standardized reward of one member
+against its offset from the other members' mean, in units of their standard
+deviation (Lemma~\ref{lem:phi}): $\Ggrp=2$ keeps only the sign, large $\Ggrp$ is
+linear, and in between the reward is softly clipped at
+$\pm(\Ggrp-1)/\sqrt{\Ggrp}$. (b)~With binary rewards, $\beta$ times the per-window
+log-odds gain of the better prompt never depends on the reward gap and tends to
+$\sqrt{\Ggrp}$ as the policy concentrates (Theorem~\ref{thm:finiteG}).
+\textbf{Right:} relative suboptimality across exact windows ($\Ggrp=16$,
+$|\mathcal{Z}|=6$) in three contexts whose rewards have the same shape and ranges
+$10^2$, $1$ and $10^{-2}$, with the same per-window trust region in every context.
+The standardized curves coincide; plain regression slows down by the scale ratio
+(Proposition~\ref{prop:separation}).}
+\label{fig:squashing}
+\end{figure}
+
+% ===========================================================================
+\section{A controlled ablation of the lag and the loss}
+\label{app:bandit}
+
+To isolate the ingredients that separate \rrebel{} from GRPO, we train tabular
+softmax policies on a contextual bandit with $\bdContexts$ contexts and
+$\bdActions$ actions, using our implementation's loss functions, one gradient
+step per batch of $16$ contexts with groups of $\Ggrp=16$, and $\bdSteps$ steps.
+Each action has a latent quality $q\sim\mathcal{N}(0,1)$. Rewards are either a
+pass/fail outcome with pass probability $\mathrm{sigmoid}(3(q-q_{90\%}))$, the
+pass rate over $64$ such trials (the analogue of our Monte Carlo averaged
+rewards), or $q$ plus Student-$t_{1.5}$ noise. We report the final normalized
+quality $(\E_\pi q-\bar q)/(\max q-\bar q)$ averaged over contexts (one means
+always choosing the best action), with the best learning rate from
+$\{0.01,0.03,0.1,0.3,1\}$ for each method, as mean $\pm$ standard deviation over
+$\bdSeeds$ seeds (Table~\ref{tab:bandit}).
+
+Three findings bear on the main text. First, at $K=1$ standardized squared-loss
+regression matches GRPO, as Corollary~\ref{cor:grpo} predicts, and the lag is the
+largest lever: at $K=100$ it is the best method on graded and heavy-tailed
+rewards. Resetting a GRPO KL anchor at the same lag closes only part of the gap,
+so the gain does not come from re-anchoring alone. Second, robust losses help
+under heavy-tailed noise at short lags. Third, with pure pass/fail rewards most
+pairs in a group are tied, and the $\ell_1$ loss's constant-magnitude gradient on
+their zero targets is noise: $\ell_1$-std degrades with longer lags, and dropping
+tied pairs raises it from $\bdLoneTiePF$ to $\bdLoneTiemaskPF$ at $K=20$. Huber is
+affected less, and at $K=100$ the squared loss is preferable for binary rewards.
+The four rewriting tasks use averages of $50$ graded scores, the regime in which
+the lag and the Huber loss help.
 
 \begin{table}[h]
 \centering
 \small
-\resizebox{\textwidth}{!}{\input{tables/constraint_sim}}
-\caption{Multiplier rules for the expectation floor, simulated on the real
-prompt statistics. The exact projection overshoots to the copy prompt, and dual
-ascent keeps oscillating. The proportional (quadratic-penalty) multiplier tracks
-the floor closely at both step sizes.}
-\label{tab:sim}
+\caption{Controlled bandit ablation: final normalized quality (higher is better).}
+\label{tab:bandit}
+\resizebox{\textwidth}{!}{\input{tables/bandit_ablation}}
 \end{table}
 
+% ===========================================================================
+\section{Choosing the multiplier: a simulation}
+\label{app:sim}
+
+We simulate standardized \rrebel{} on the real statistics of the $48$ prompts
+that account for at least $98\%$ of four trained per-sample-floor policies'
+test-set choices on Yelp: their per-sentence mean content and sentiment and
+their per-rewrite spread over $N=50$ rewrites, on five random test sentences.
+Each window moves $\log\pi$ a fraction (the \emph{step}) of the way to the
+window's target $\pi\,e^{\tilde r/\beta}$, $\beta=0.5$, with $\tilde r$ standardized
+within groups of $16$ prompts drawn from $\pi$; step $1$ is the full target, and
+the logit growth of the trained policies corresponds to about $0.05$.
+Table~\ref{tab:sim} reports, over the binding floors, the mean and worst
+distance of $\E[c]$ from the floor, the number of distinct points among $20$
+floors, the hypervolume, and the largest standard deviation of $\E[c]$ over the
+last $20$ windows (late wobble). The exact per-group projection chooses the
+content weight so that the group's own window target meets the floor; because a
+standardized window moves the policy a fixed distance, it overshoots to the copy
+prompt. Dual ascent integrates the violation and keeps oscillating. The
+proportional rule with $\nu=5$, which we use, tracks the floor closely at both
+step sizes.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Multiplier rules for the expectation floor, simulated on real prompt
+statistics.}
+\label{tab:sim}
+\resizebox{\textwidth}{!}{\input{tables/constraint_sim}}
+\end{table}
+
+% ===========================================================================
+\section{Experimental details}
+\label{app:setup}
+
+\paragraph{Data.}
+\textbf{Yelp}~\citep{shen2017style}: the negative-to-positive direction, with
+$177$k negative training sentences and the $500$ negative test sentences with
+human positive rewrites of \citet{li2018delete}; outputs are lower-cased, as is
+the data. \textbf{ParaDetox}~\citep{logacheva2022paradetox}: toxic sources from
+the parallel corpus, with $11{,}416$ for training and $500$ for testing, each test
+source with a human detoxification. \textbf{Formality}: sentences of the
+corpus of \citet{pavlick2016formality} whose mean human formality score is below
+$-1$ and which the formality ranker also classifies as informal ($1{,}407$ for
+training and $500$ for testing; no human rewrites exist).
+\textbf{Shakespeare}~\citep{xu2012shakespeare}: the modern side of the parallel
+plays with the standard split (Romeo and Juliet for testing, Twelfth Night for
+development, the other fifteen plays for training; $13{,}502$ training sources),
+with the original lines as human references. For the three non-Yelp tasks we
+keep sentences of $4$--$30$ words and draw the $500$ test sources at random from
+the test portion. Every task has a $10$-sentence development set used only for
+monitoring during training.
+
+\paragraph{Scorers.}
+Content is BERTScore F1 with \texttt{roberta-large}~\citep{liu2019roberta}
+between rewrite and source, times $100$. Style is the target-class probability,
+times $100$, of \texttt{bert-base-uncased}~\citep{devlin2019bert} fine-tuned on
+Yelp (positive), \texttt{s-nlp/roberta\_toxicity\_classifier}~\citep{logacheva2022paradetox}
+(neutral), \texttt{s-nlp/roberta-base-formality-ranker}~\citep{babakov2023formality}
+(formal), and a \texttt{bert-base-cased} classifier we fine-tuned to distinguish
+original from modern lines of the training plays (Shakespearean; $90.8\%$
+development and $92.4\%$ test accuracy). Scorers run in \texttt{float32} at
+evaluation.
+
+\begin{algorithm}[h]
+\caption{\rrebel{} for a floor-conditioned prompt policy}
+\label{alg:rrebel}
+\begin{algorithmic}[1]
+\STATE \textbf{input:} policy $\pol$, group size $\Ggrp$, scale $\beta$, discrepancy $d$, reference lag $K$
+\FOR{step $t=0,1,\dots$}
+  \STATE \textbf{if} $t \bmod K=0$ \textbf{then} $\polref\leftarrow\pol$ \COMMENT{lagged reference}
+  \FOR{each of $B$ sources $x$}
+    \STATE draw $\lmb\sim\mathcal{U}[0,1)$; sample $z_1,\dots,z_\Ggrp\sim\pol(\cdot\mid x,\lmb)$
+    \STATE score each $z_i$ with $N$ rewrites; compute $r_i$ by Eq.~\eqref{eq:reward-exp}
+    \STATE standardize: $\tilde r_i\leftarrow(r_i-\bar r)/\hat\sigma$
+  \ENDFOR
+  \STATE one gradient step on $\mathcal{L}(\theta)$ of Eq.~\eqref{eq:rrebel}
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Policy and task model.}
+The policy is \texttt{distilgpt2} with an MLP head (hidden width $2048$) that
+reads the source sentence and $\lmb$ and emits a $5$-token prompt; the template
+is \texttt{\{prompt\} "\{source\}" "}. The head is initialized with
+Xavier-uniform weights at gain $10^{-4}$, so the initial prompt distribution is
+numerically uniform over the $50{,}257$-token vocabulary (entropy $10.824904$
+against $\ln50257=10.824905$). The task model, GPT-2 XL in \texttt{bfloat16}, is
+served with vLLM~\citep{kwon2023vllm} and sampled with top-$k=10$; only the head
+is trained.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Hyperparameters, shared by all methods unless stated.}
+\label{tab:hparams}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.52\textwidth}}
+\toprule
+Training steps & $12{,}000$ \\
+Sources per step $B$ / prompts per source $\Ggrp$ / rewrites per prompt $N$ & $15$ / $16$ / $50$ \\
+Optimizer & Adam, learning rate $10^{-4}$, gradient-norm clip $10$ \\
+Gradient steps per batch & $1$ \\
+Training prompt sampler & top-$k=200$ \\
+Floor distribution & $\lmb\sim\mathcal{U}[0,1)$ per source \\
+Expectation floor & $\nu=5$ \\
+\rrebel{} & $\beta=0.5$, reference lag $K=150$, Huber $\delta=1$ \\
+GRPO & $\beta_{\mathrm{KL}}=0.04$, clip $\epsilon=0.2$, $k_3$ KL estimator, reference fixed \\
+GRPO + entropy & reference = initial policy, entropy bonus $0.01$ \\
+GRPO, base-LM reference & reference = \texttt{distilgpt2} next-token distribution \\
+Evaluation & $20$ floors, $1$ sampled prompt per (source, floor), $N=50$, $5$ seeds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Compute.}
+Each run uses one GPU with at least $40$\,GB of memory. A step takes about $17$\,s
+on an H100 and $27$--$44$\,s on L40S, A100 and RTX~A6000 GPUs, so a run takes
+roughly $60$--$150$ GPU-hours; generation by the task model accounts for
+$97.6\%$ of step time. A full test-set evaluation of one checkpoint takes
+$10$--$40$ minutes. Runs were split into $4$-hour jobs that resume from the
+latest checkpoint; optimizer state was not checkpointed, so each resume restarts
+Adam's moment estimates, equally for all methods.
+
+\subsection{GRPO configurations}
+\label{app:grpo}
+
+All methods take one gradient step per batch. For GRPO this means the
+importance ratio is identically one in value, the clip passes its gradient
+unchanged, and the objective is REINFORCE with group-standardized advantages
+plus the KL penalty, which is then the only regularizer. Two choices matter.
+
+\emph{The reference must stay fixed.} If the KL reference is re-copied from the
+policy every few steps, each refresh sets the penalty and its gradient to zero
+and the anchor never accumulates restoring force. We pin the reference for the
+whole run, as in the default configurations of common GRPO implementations. In a
+preliminary configuration on Yelp, pinning improved GRPO's development-set
+reward by $4.14$ points over re-copying every $150$ steps, and adding an entropy
+bonus of $0.01$ improved it by a further $1.80$ (Table~\ref{tab:grpo-config}).
+
+\emph{The reference is close to uniform unless chosen otherwise.} Because the
+initial policy is numerically uniform, $\KL(\pol\|\pi_{\mathrm{init}})=\log V-H(\pol)$,
+so a KL penalty toward the initial policy acts as an entropy bonus rather than a
+trust region around a competent policy. \emph{GRPO + entropy} keeps this anchor
+and adds an explicit bonus; \emph{GRPO, base-LM reference} instead anchors to the
+pretrained \texttt{distilgpt2} next-token distribution (initial entropy $7.67$
+nats against $10.82$ for the uniform anchor), analogous to the KL-to-SFT anchor
+of RLHF. Neither configuration dominates the other across tasks
+(Table~\ref{tab:main}).
+
+\begin{table}[h]
+\centering
+\small
+\caption{GRPO configurations in a preliminary Yelp configuration
+(per-sample floor, development set of $10$ sentences, $10$ floors, step $4{,}500$,
+mean of three seeds).}
+\label{tab:grpo-config}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Mean reward & Change \\
+\midrule
+GRPO, reference re-copied every $150$ steps & $27.16$ & --- \\
+GRPO, reference fixed & $31.30$ & $+4.14$ \\
+GRPO, reference fixed, + entropy bonus $0.01$ & $33.10$ & $+1.80$ \\
+\midrule
+\rrebel{} (all variants, same step) & $39.26$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ===========================================================================
+\section{Additional results}
+\label{app:results}
+
+Tables~\ref{tab:full-yelp}--\ref{tab:full-shk} give every metric with $95\%$
+bootstrap intervals for each task, and Tables~\ref{tab:pair-yelp}--\ref{tab:pair-shk}
+the paired differences. \emph{Shortfall} is the mean of $(\tau-\E[c\mid\tau])_+$ over
+the binding floors, \emph{Style} (sentiment for Yelp) the mean expected style over
+the same floors, \emph{Distinct points} the number of floors whose point differs
+by more than $2$ from the previous floor's, \emph{Prompts}/$\tau$ the median number
+of distinct prompts across the test sources at a floor, and \emph{Per-sample
+reward} the per-sample-floor objective $\rps$ of Section~\ref{sec:setup}, reported for
+reference only.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Yelp.}\label{tab:full-yelp}
+\resizebox{\textwidth}{!}{\input{tables/full_results_v5}}
+\end{table}
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{ParaDetox.}\label{tab:full-tox}
+\resizebox{\textwidth}{!}{\input{tables/full_results_v6_paradetox}}
+\end{table}
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Formality.}\label{tab:full-frm}
+\resizebox{\textwidth}{!}{\input{tables/full_results_v6_formality}}
+\end{table}
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Shakespeare.}\label{tab:full-shk}
+\resizebox{\textwidth}{!}{\input{tables/full_results_v6_shakespeare_xu}}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Paired differences $a-b$ on Yelp, with $95\%$ bootstrap intervals over
+test sources; $\Delta$ style and $\Delta|\E[c]-\tau|$ are over the binding floors.}
+\label{tab:pair-yelp}
+\resizebox{0.9\textwidth}{!}{\input{tables/pairwise_v5}}
+\end{table}
+\begin{table}[h]
+\centering\small
+\caption{Paired differences on ParaDetox.}\label{tab:pair-tox}
+\resizebox{0.9\textwidth}{!}{\input{tables/pairwise_v6_paradetox}}
+\end{table}
+\begin{table}[h]
+\centering\small
+\caption{Paired differences on Formality.}\label{tab:pair-frm}
+\resizebox{0.9\textwidth}{!}{\input{tables/pairwise_v6_formality}}
+\end{table}
+\begin{table}[h]
+\centering\small
+\caption{Paired differences on Shakespeare.}\label{tab:pair-shk}
+\resizebox{0.9\textwidth}{!}{\input{tables/pairwise_v6_shakespeare_xu}}
+\end{table}
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{test_learning_v5.pdf}\caption{Yelp}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{test_learning_v6_paradetox.pdf}\caption{ParaDetox}\end{subfigure}\\[4pt]
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{test_learning_v6_formality.pdf}\caption{Formality}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{test_learning_v6_shakespeare_xu.pdf}\caption{Shakespeare}\end{subfigure}
+\caption{Test-set learning curves: hypervolume (left of each panel) and
+calibration error (right) of checkpoints every $1{,}500$ steps, evaluated with the
+full protocol and one evaluation seed. At step $12{,}000$ the hypervolume varies
+across five evaluation seeds with standard deviation at most $\wGentHVseedSD$
+(Yelp).}
+\label{fig:learning}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.86\textwidth]{frontier_panels_v5.pdf}
+\caption{Each method's Yelp curve under the expectation floor, labelled by
+floor, with the other three in grey. Floors whose points coincide share one
+range label; this happens only for the inactive floors below the content of the
+most positive prompt. Error bars are $95\%$ bootstrap intervals.}
+\label{fig:panels-v5}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{4pt}
+\caption{The most frequent prompt each Yelp policy emits at five floors, with the
+share of test sources that receive it (prompts are sampled), decoded verbatim.
+\texttt{[RLO]} is the invisible right-to-left override character U+202E,
+\texttt{\textbackslash n} a newline, and \texttt{[U+\dots]} other non-ASCII
+characters by code point.}
+\label{tab:prompts}
+\resizebox{\textwidth}{!}{\input{tables/prompts_v5}}
+\end{table}
+
+% ===========================================================================
+\section{Why the per-sample floor clusters: a diagnosis on Yelp}
+\label{app:diagnosis}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{frontier_panels.pdf}
+\caption{The four methods trained on Yelp with the per-sample floor, labelled by
+floor. Many consecutive floors land on one point and share a range label, and
+points sit far from $\E[c]=\tau$: every floor from $\tau=50$ up receives
+$\ell_1$-std's copy prompt, with content $\approx\dgLoneCopyC$.}
+\label{fig:frontier-v4}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{menu_mechanism.pdf}
+\caption{The per-sample floor picks between a few prompts, and its switch points
+are not at the floors. \textbf{Top:} the per-sample-floor value of each prompt a
+policy uses, against the floor, from per-rewrite re-evaluation on all test
+sentences; dotted black: the best prompt. \textbf{Bottom:} the policy's share of
+each prompt. Dotted vertical lines mark where the reward-optimal prompt
+changes.}
+\label{fig:menu}
+\end{figure}
+
+To explain the clustering in Figure~\ref{fig:frontier-v4}, we re-scored the
+$\dgMenuSize$ prompts that account for at least $98\%$ of the four policies'
+test-set choices on all $\vNsent$ test sentences, keeping every rewrite, and
+mapped each policy's most likely prompt on a $200$-point grid of $\lmb$.
+
+\paragraph{Each policy is a lookup table of a few prompts.}
+$\dgLoneCoverK$ prompts cover $99\%$ of $\ell_1$-std's (sentence, floor) choices,
+$\dgHuberCoverK$ cover Huber-std's and $\dgGentCoverK$ GRPO + entropy's. Along the
+fine $\lmb$ grid the most likely prompt changes only $\dgLoneSwitches$,
+$\dgHuberSwitches$ and $\dgGentSwitches$ times, and at a given floor almost every
+sentence receives the same prompt, so Lemma~\ref{lem:cluster} bounds the curve
+to a handful of points. Choosing prompts per sentence would not fix this
+completely: re-solving the per-sample floor per sentence over the same prompts
+gives $\dgDesignSampleX$ distinct points, against $\dgDesignSampleOne$ for the best
+single prompt per floor. Only a floor on the policy's expected content removes
+the clustering without per-sentence choice ($\dgDesignMixOne$ distinct points),
+because its optimum mixes prompts with weights that vary continuously with
+$\tau$ (Proposition~\ref{prop:eps}).
+
+\paragraph{The switch points are set by feasibility, not by the floor.}
+The policies switch close to where the per-sample floor says they should: against
+the best of their own prompts at each floor, Huber-std and GRPO + entropy give up
+at most $\dgRegretGoodMax$ reward points (Figure~\ref{fig:menu}). The problem is
+where the reward places the switches. A prompt's per-rewrite content is widely
+spread (standard deviation $\dgWithinSDmin$--$\dgWithinSDmax$ points within one
+sentence; copy prompts reproduce the source exactly in only
+$\dgCopyExactMin$--$\dgCopyExactMax\%$ of rewrites), so the reward keeps the most
+positive prompt until only $\dgFirstOutLo$--$\dgFirstOutHi\%$ of its rewrites meet
+the floor, then jumps to one that meets it $\dgFirstInLo$--$\dgFirstInHi\%$ of the
+time. Just before a switch $\E[c]$ lies below $\tau$; just after, up to
+$\vGapAllMax$ points above; within a plateau it is constant while $\tau$ rises,
+producing the sawtooth of Figure~\ref{fig:compare}.
+
+\paragraph{Late regression under the per-sample floor.}
+Under the per-sample floor, $\ell_1$-std's test reward peaked at step
+$\vLonePeakStep$ ($\vLonePeakRew$) and fell by $\vLoneDrop$ points by step
+$12{,}000$. The lowest floor at which its copy prompt (content
+$\approx\dgLoneCopyC$, sentiment $\approx\dgLoneCopyS$) serves most sentences fell
+from $\tau=\dgLoneTakeoverPeak$ to $\tau=\dgLoneTakeoverEnd$; floors $40$--$70$
+account for $\dgLoneDropMid$ of the $\dgLoneDropAll$-point drop, and at those
+floors its own intermediate prompt (content $\approx\dgLoneMidC$, sentiment
+$\approx\dgLoneMidS$) would have earned up to $\dgLoneRegretMax$ more. A floor
+that the copy prompt over-satisfies costs nothing under the per-sample floor, so
+nothing holds the copy prompt back; under the expectation floor over-satisfied
+floors pay for the lost sentiment, and the regression does not occur.
+
+\paragraph{The evaluation decoder.}
+The per-sample-floor policies were evaluated with a decoder that samples each
+token from the top three. For the three peaked policies it returns the most
+likely prompt with probability $\dgHuberPArgmax$ (median), and re-scoring with the
+true most likely prompt changes their reward by at most
+$\dgPeakedArgmaxMaxAbs$ points ($\dgGbaseArgmaxRewDiff$ for the less peaked
+base-LM-reference policy). The comparison of the two rewards therefore does not
+depend on the decoder, although part of the GRPO policies' lower sentiment at
+$\tau=0$ under the expectation floor comes from evaluating by sampling, which
+exposes the probability a diffuse policy keeps on poor prompts.
+
+% ===========================================================================
+\section{Reward-scale measurement}
+\label{app:scale}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{reward_scale.pdf}
+\caption{Reward scale across contexts (per-sample floor, $\ell_1$-std checkpoints at
+steps $\sProbeSteps$; $40$ test sources $\times$ $10$ floors; $\Ggrp=16$ prompts per
+group drawn by the training sampler). \textbf{Left:} in-group reward standard
+deviation by floor (boxes: interquartile range; whiskers: 5th--95th
+percentile). \textbf{Right:} the one-window KL radius that
+Proposition~\ref{prop:trust} assigns to each group, with the group's empirical
+distribution as the reference (so it is capped at $\log\Ggrp=\sLogG$ nats).}
+\label{fig:scale}
+\end{figure}
+
+The variation is systematic in the floor because of the two branches of the
+per-sample reward. Where most rewrites meet the floor, rewards are style scores
+spread over tens of points; where few do, they are penalties of size
+$\epsilon_p$ times the shortfall. The expectation floor's in-group spread
+varies for an analogous reason: its content weight $\mu_g$ is zero where a group
+meets its floor and grows with the shortfall where it does not.
+
+% ===========================================================================
+\section{Training-seed replication}
+\label{app:seeds}
+
+An earlier configuration trained five methods with three seeds each, with the
+same code, models, budget and hyperparameters as Table~\ref{tab:hparams} but
+with the per-sample floor. Its checkpoints were not retained, so the only
+evaluation available is the in-training one: mean reward on a $10$-sentence
+development set over the floors $\{0,10,\dots,90\}$. These numbers are therefore
+not comparable to the test-set results in the main text, but they show how much
+the outcome depends on the training seed. Table~\ref{tab:seeds} reports step
+$11{,}500$, the last step at which all fifteen runs were evaluated.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Three training seeds per method (per-sample floor, Yelp, $10$-sentence
+development set, step $11{,}500$). $\ell_1$-ent adds an entropy bonus of $0.01$ to
+$\ell_1$-std; plain GRPO anchors to the initial policy without an entropy
+bonus.}
+\label{tab:seeds}
+\input{tables/main_results}
+\end{table}
+
+The two standardized \rrebel{} variants are tied ($39.34$ and $39.27$) and lead
+GRPO + entropy ($33.36$) by about six points. There is no overlap at the level of
+individual runs: the worst \rrebel{} seed ($36.82$) beats the best GRPO seed
+($34.65$), and GRPO's seeds are more dispersed ($26.3$--$34.7$, against
+$36.8$--$40.0$ for the nine \rrebel{} runs). Adding an entropy bonus to
+$\ell_1$-std lowered its score by $1.85$ points, consistent with
+Proposition~\ref{prop:mirror}: each window already moves by a bounded KL, so an
+extra entropy term only slows concentration.
+
+% ===========================================================================
+\section{A worked example}
+\label{app:example}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{3pt}
+\caption{One input, five floors, both rewards (\rrebel{} Huber-std, Yelp test
+sentence $\exSrcIndex$). For each floor: the policy's most likely prompt, the
+expected content and sentiment of its rewrites, the share of positive rewrites,
+and one positive and one non-positive rewrite (the ones with the median content
+of their kind). Under the expectation floor the middle floors are met by a
+mixture of exact copies and short positive sentences; under the per-sample
+floor the same floors produce rewrites that change the sentiment and keep the
+content.}
+\label{tab:example}
+\resizebox{\textwidth}{!}{\input{tables/example}}
+\end{table}
+
+% ===========================================================================
 \section{Numerical verification of the theory}
 \label{app:checks}
 
-\texttt{analysis/theory\_checks.py} tests each statement of
-Section~\ref{sec:theory} on a tabular single-token policy (so that
-$\log\pol(z)$ is available in closed form). Checks 1--3 call the repository's
-own \texttt{\_rrebel\_core} and \texttt{grpo\_v2\_loss}, so they verify the
-\emph{implementation}; the rest compute the idealized quantities exactly. The
-script exits non-zero if any check fails. All $40$ checks pass. The exact
-identities are run with the code's $\varepsilon = 10^{-8}$ standard-deviation
-guard set to zero: with the guard in place, the invariance and gradient-ratio
-checks deviate by $\sim\!10^{-7}$, which is exactly the size of $\varepsilon/\sigma$
-on those toy scales.
+Two scripts test every statement of Section~\ref{sec:theory} on small tabular
+problems, exactly (by enumerating groups) wherever possible, and exit with an
+error if any check fails; all checks pass. The first calls our implementation's
+loss functions, so it verifies the code as well as the mathematics; the
+exact identities are run with the code's $10^{-8}$ standard-deviation guard set
+to zero. Table~\ref{tab:checks} lists the main checks.
 
-\begin{center}
+\begin{table}[h]
+\centering
 \small
-\begin{tabular}{p{0.63\textwidth}r}
+\caption{Numerical checks of the theory (maximum error, or the measured quantity).}
+\label{tab:checks}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.6\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}}
 \toprule
-Check & max.\ error \\
+Check & Result \\
 \midrule
-Prop.~\ref{prop:firstorder}: first-order gradient identity, $d \in \{\ell_2, \ell_1, \mathrm{Huber}\}$ (autograd vs.\ formula) & $3\times10^{-16}$ \\
-Prop.~\ref{prop:firstorder}: $\ell_1$ advantage $= 2\,\mathrm{rank}-(G+1)$ & $0$ \\
-Cor.~\ref{cor:grpo}: $\ell_2$-std gradient $\parallel$ GRPO gradient ($1-\cos$); norm ratio $=4\beta G/(G-1)$ & $7\times10^{-14}$; $0$ \\
-Lemma~\ref{lem:invariance}: std loss invariant to per-group $r\mapsto ar+b$ & $6\times10^{-16}$ \\
-\quad (control) unstandardized loss changes under the same map & rel.\ $3.6$ \\
-Lemma~\ref{lem:bounded}: max $|\tilde r_i-\tilde r_j|$ over $20{,}000$ heavy-tailed groups $\le\sqrt{30}$; attained & $0$; $0$ \\
-Thm.~\ref{thm:consistency}: KL(minimizer $\|$ predicted Gibbs), perturbed sampler, $d\in\{\ell_2,\ell_1,\mathrm{Huber},\mathrm{Cauchy}\}$, plain and std & $2\times10^{-15}$ \\
-Prop.~\ref{prop:trust}: std-target KL constant over $5.5$ decades of reward scale & $10^{-13}$ \\
-Prop.~\ref{prop:trust}: plain KL $\approx\sigma^2/(2\beta^2)$ at small $\sigma$ (rel.) & $2\times10^{-4}$ \\
-Prop.~\ref{prop:trust}: large-$\beta$ expansion at $\beta=5,10$ (rel.) & $1.2\times10^{-3}$ \\
-Prop.~\ref{prop:trust}: Gaussian shape, exact KL $=1/(2\beta^2)=2$ at $\beta=0.5$ & $2\times10^{-11}$ \\
-Prop.~\ref{prop:symm}: pairwise-$\ell_1$ fit under skewed i.i.d.\ noise (Monte Carlo, $n=4{\times}10^5$) & $9\times10^{-4}$ \\
-\quad (control) pointwise-$\ell_1$ bias under the same noise & $-1.05$ \\
-Prop.~\ref{prop:symm}: pairwise-$\ell_1$ under heteroscedastic symmetric $t_2$ noise & $1.3\times10^{-2}$ \\
-Prop.~\ref{prop:mirror}: std first-window KL and whole trajectory identical across scales $10^{-2}$--$10^{2}$ & $2\times10^{-16}$ \\
-\quad (control) plain: best-prompt mass after $40$ windows, $\sigma=0.01$ vs.\ $\sigma=100$ & $0.03$ vs.\ $1.00$ \\
-\S\ref{sec:th-grpo}: deterministic constant-step Adam, KL to target, Huber vs.\ $\ell_1$ & $3\times10^{-11}$ vs.\ $8\times10^{-9}$ \\
-\S\ref{sec:th-grpo}: sampled groups + noise, stationary jitter, $\ell_1$/Huber ratio & $0.78$ \\
-Prop.~\ref{prop:eps}: optimum certified by an LP dual; binding floor met with equality; support $\le 2$ ($2{,}000$ random menus) & $3\times10^{-14}$; $10^{-14}$; $2$ \\
-Prop.~\ref{prop:penalty}(i): fixed point satisfies KKT; equals the exponentiated-gradient maximizer ($\nu=1$, KL) & $2\times10^{-9}$; $5\times10^{-16}$ \\
-Prop.~\ref{prop:penalty}(i): $(\tau-C)_+ = \mu_\nu/\nu$; $\mu_\nu \le \mu^\star$, $\nu\in\{1,5,50\}$ & $9\times10^{-13}$; $0$ \\
-Prop.~\ref{prop:penalty}(iii): std loss unchanged by the $(1+\mu_g)$ rescaling and $\tau$ shift of Reward~II & $0$ \\
+Prop.~\ref{prop:firstorder}: gradient identity for $\ell_2$, $\ell_1$, Huber (autograd vs.\ formula, our code) & $3\times10^{-16}$ \\
+Cor.~\ref{cor:grpo}: $\ell_2$-std gradient parallel to GRPO's; norm ratio (our code) & $7\times10^{-14}$; exact \\
+Lemma~\ref{lem:invariance}: standardized loss invariant to $r\mapsto ar+b$ per group (our code) & $6\times10^{-16}$ \\
+Thm.~\ref{thm:consistency}: minimizer $=$ predicted Gibbs, perturbed sampler, four discrepancies & $2\times10^{-15}$ \\
+Thm.~\ref{thm:finiteG}: squared-loss minimizer $=\frac{\Ggrp}{\Ggrp-1}\zeta_q$, brute force, $\Ggrp=2,\dots,5$ & $2\times10^{-15}$ \\
+Thm.~\ref{thm:finiteG}(a,b) at $\Ggrp=16$, $40$ random samplers & rank-preserving; range $\le0.90\times$ bound \\
+Thm.~\ref{thm:finiteG}(c): late-phase gain $\to\sqrt{\Ggrp}$, $\Ggrp=2,4,16,64$ & exact limit \\
+Thm.~\ref{thm:finiteG} for $\ell_1$ and Huber (numerical minimizer, $\Ggrp=4$) & rank-preserving; range $\le0.85\times$ bound \\
+Prop.~\ref{prop:G2}: $\Ggrp=2$ target $=\sqrt2\,l_q$ & $2\times10^{-16}$ \\
+Prop.~\ref{prop:trust}: standardized KL constant over $6$ decades of scale; Gaussian KL $=2$ at $\beta=\frac12$ & $10^{-13}$; $2\times10^{-11}$ \\
+Prop.~\ref{prop:mirror}: Fisher length of a tabular window $=1/\beta$ & exact \\
+Thm.~\ref{thm:rate} ($\Ggrp=16$, $|\mathcal{Z}|=6$, $T=3000$, ranges $10^{-2},1,10^2$): average relative suboptimality & $0.0047$ in every context (bound $0.026$) \\
+\quad (control) plain regression, same contexts & $0.44$, $0.37$, $0.012$ \\
+Prop.~\ref{prop:symm}: pairwise $\ell_1$ fit under skewed i.i.d.\ noise; pointwise $\ell_1$ bias & $9\times10^{-4}$; $-1.05$ \\
+Prop.~\ref{prop:reliability}: KL vs.\ $\varrho^2/(2\beta^2)$, $\varrho^2\in[0.1,1]$ & within $1\%$ \\
+Prop.~\ref{prop:gnfinite}: interpolation and unit in-group spread & exact \\
+Prop.~\ref{prop:eps}: optimum certified by an LP dual; binding floor met with equality; support $\le2$ & $3\times10^{-14}$; $10^{-14}$; $2$ \\
+Prop.~\ref{prop:penalty}(i): fixed point satisfies KKT; $(\tau-C)_+=\mu_\nu/\nu$, $\mu_\nu\le\mu^\star$ & $2\times10^{-9}$; $9\times10^{-13}$ \\
+Prop.~\ref{prop:penalty}(iii): standardized loss unchanged by Reward~II's rescaling and shift & $0$ \\
+On-policy threshold $\beta_c$; finite-group fixed point at $\Ggrp=16$, $\beta=\frac12$ & $1.50888$; log-odds $7.99\le16$ \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
+
+% ===========================================================================
+\section{Broader impacts}
+\label{app:impact}
+
+Controllable rewriting has beneficial uses, such as detoxifying text, adapting
+register for accessibility, or letting a user choose how much of an original
+text a rewrite must keep, and a single conditioned policy makes the tradeoff
+explicit and adjustable. The same machinery can be pointed at any classifier,
+so it could also be used to optimize prompts toward harmful attributes or to
+disguise the provenance of a text. Our policies only write short prompts for a
+small frozen model, which limits both the benefit and the risk, but the
+optimizer itself is generic. Section~\ref{sec:exp-cost} also shows that
+expected-value curves can hide unfaithful rewrites; anyone deploying such a
+system should audit individual outputs rather than rely on average scores.

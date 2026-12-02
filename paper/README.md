@@ -1,7 +1,8 @@
-# Paper draft — R-REBEL vs GRPO, with theory
+# Paper: one floor-conditioned prompt policy for the whole tradeoff curve
 
-Scope: algorithms, theory, and results. Related work is still a stub (the
-only open `\todo`), and there is no conclusion section yet.
+Conference version (NeurIPS 2025 style, 9-page body + appendix), rewritten
+2026-12-02 from the single-task draft (commit d3801ba; `git show
+d3801ba:paper/main.tex` for the old version).
 
 ## Build
 
@@ -11,86 +12,72 @@ make results              # regenerate every table/figure/number from data, then
 make clean
 ```
 
-Toolchain on this cluster: `pdflatex` and `bibtex` are present; `latexmk`,
-`algorithm2e`, `algpseudocode`, `pgfplots`, `thmtools` and `cleveref` are
-**not**. Hence `algorithm`+`algorithmic`, plain `amsthm`, and pre-rendered
-matplotlib PDFs for every figure. Check `kpsewhich <pkg>.sty` before adding a
-package. There is no `pdftoppm`; preview pages with
-`gs -sDEVICE=png16m -r80 -dFirstPage=N -dLastPage=N -o p.png main.pdf`.
+- `neurips_2025.sty` is the official style. Default build = anonymous submission
+  with line numbers; `\usepackage[preprint]{neurips_2025}` for arXiv,
+  `[final]` for camera-ready.
+- `environ.sty` here is a **local minimal stand-in** (the cluster's TeX Live
+  lacks the CTAN package, which the NeurIPS style loads for its `ack`
+  environment). Delete it wherever `environ` is installed.
+- Toolchain: `pdflatex` + `bibtex`; no `latexmk`, `algorithm2e`, `cleveref`,
+  `pgfplots`. Check `kpsewhich <pkg>.sty` before adding a package. Preview a
+  page with `gs -sDEVICE=png16m -r80 -dFirstPage=N -dLastPage=N -o p.png main.pdf`.
+- Check the page limit after edits: `\newlabel{sec:conclusion}` in `main.aux`
+  must be on page <= 9 and the section must end there.
 
 ## Structure
 
 | Section | File | Evidence |
 |---|---|---|
-| 2 Setup, 3 Algorithms | `sections/setup.tex`, `algorithms.tex` | code |
-| 4 Theory of R-REBEL-std | `sections/theory.tex` (+ proofs in `appendix.tex`) | `analysis/theory_checks.py` |
-| 5 Experimental setup | `sections/experiments.tex` | |
-| 2 Reward I vs Reward II (per-sample vs expectation floor) | `sections/setup.tex` | `tst_score.py` (`reward_constraint`) |
-| 4.5 Which constraint? (Lemma cluster, Props eps/penalty) | `sections/theory.tex` (+ proofs, App. B sim) | `analysis/theory_checks.py`, `analysis/constraint_sim.py` |
-| 6.1–6.4 Main results (v5 = Reward II, test split) | `sections/results.tex` | `analysis/full_eval.py --campaign v5` |
-| 6.5 Why the per-sample floor clusters (v4 = Reward I) | `sections/results.tex` | `analysis/frontier_probe.py` → `frontier_diagnosis.py`, `reward_design.py`, `diagnosis_macros.py` |
-| 6.x Worked example + per-sample outcome audit | `sections/results.tex` | `analysis/example_outputs.py` → `example_table.py` |
-| 6.6 Reward-scale measurement (Reward I) | `sections/results.tex` | `analysis/reward_scale_analysis.py` |
-| 6.6–6.7 Seed replication (v3, dev set), provenance | `sections/results_v3.tex` | `analysis/paper_results.py` |
-| 7 Limitations | `sections/limitations.tex` | |
+| 1 Intro (+ Fig. 1, four tasks) | `sections/intro.tex` | `analysis/multitask_summary.py` |
+| 2 Problem, expectation vs per-sample floor | `sections/setup.tex` | `tst_score.py` |
+| 3 R-REBEL, GRPO baseline | `sections/method.tex` | `losses/` |
+| 4 Theory | `sections/theory.tex` (proofs: `appendix.tex` A-B) | `analysis/theory_checks.py`, `theory_std/checks.py` |
+| 5 Experiments | `sections/experiments.tex` | `analysis/full_eval.py`, `multitask_summary.py`, diagnosis + probe scripts |
+| 6 Related work | `sections/related.tex` | `refs.bib` (every entry verified) |
+| 7 Limitations, conclusion | `sections/conclusion.tex` | |
+| Appendix A-J | `sections/appendix.tex` | |
 
-## Where the numbers come from — nothing is typed by hand
+Theory in Section 4 merges the old draft's results with the standalone note
+`theory_std/rrebel_std_theory.tex` (finite-group target, scale-free rate,
+separation from REBEL, G=2 = online IPO, natural GRPO, reliability, agnostic
+bound). The note remains the long-form reference.
 
-Every number in the prose is a LaTeX macro written by a script, loaded in the
-preamble of `main.tex`:
+## Where the numbers come from: nothing is typed by hand
+
+Every result in the prose is a macro written by a script, loaded in `main.tex`.
+Prefixes: `\w` Yelp/expectation floor (campaign v5), `\v` Yelp/per-sample floor
+(v4), `\tox` `\frm` `\shk` ParaDetox/Formality/Shakespeare (v6), `\mt`
+cross-task, `\dg` per-sample-floor diagnosis, `\sim` multiplier simulation,
+`\ex` per-rewrite audit, `\s` reward-scale probe. Campaign names (v3-v6) are
+internal; they must not appear in the PDF (figure titles included).
 
 ```
-results/<c>/<c>_<arm>_seed0/test_full/output.step.<N>.seed<S>.json  <- slurm/eval_full.slurm (EVAL_CAMPAIGN=c)
-  -> analysis/full_eval.py --campaign v4 -> tables/{full_results,pairwise,prompts,v4_numbers}.tex (\v...)
-  -> analysis/full_eval.py --campaign v5 -> tables/{*_v5,v5_numbers}.tex (\w...), figures/*_v5.pdf,
-                                            figures/compare_v4_v5.pdf
-results/v4/frontier_probe/*.npz        <- slurm/frontier_probe.slurm (48-prompt per-sample re-scoring)
-  -> analysis/frontier_diagnosis.py, reward_design.py, diagnosis_macros.py -> tables/diag_numbers.tex (\dg...),
-                                            figures/menu_mechanism.pdf
-  -> analysis/constraint_sim.py          -> tables/{constraint_sim,sim_numbers}.tex (\sim...)
-results/examples/*.json                <- slurm/example_outputs.slurm, slurm/sample_outcomes.slurm
-  -> analysis/example_table.py           -> tables/{example,outcomes,example_numbers}.tex (\ex...)
-results/v4/reward_scale_probe/*.json                               <- slurm/reward_probe.slurm
-  -> analysis/reward_scale_analysis.py -> paper/tables/scale_numbers.tex, figures/reward_scale.pdf
-analysis/theory_checks.py --fig ...    -> paper/figures/theory_toy.pdf  (40 checks, exits 1 on failure)
-results/v3_wandb_export.json          -> analysis/paper_results.py --tex -> tables/main_results.tex,
-                                                                           figures/learning_curves.pdf
+results/<c>/<c>_<arm>_seed0/test_full/output.step.<N>.seed<S>.json  <- slurm/eval_full.slurm
+  -> analysis/full_eval.py --campaign {v4,v5,v6_paradetox,v6_formality,v6_shakespeare_xu}
+       -> tables/{full_results,pairwise,prompts}_<c>.tex, tables/<c>_numbers.tex, figures/*_<c>.pdf
+       (v5 also writes figures/compare_v4_v5.pdf)
+  -> analysis/multitask_summary.py -> tables/multitask_main.tex, multitask_numbers.tex (\mt...),
+                                      figures/multitask_frontiers.pdf, results/multitask_summary.json
+results/v4/frontier_probe/*.npz -> frontier_diagnosis.py, reward_design.py, diagnosis_macros.py (\dg)
+                                -> constraint_sim.py (\sim, tables/constraint_sim.tex)
+results/examples/*.json         -> example_table.py (\ex, tables/{example,outcomes}.tex)
+results/v4/reward_scale_probe   -> reward_scale_analysis.py (\s, figures/reward_scale.pdf)
+results/v3_wandb_export.json    -> paper_results.py --tex (tables/main_results.tex, App. H)
 ```
 
-`full_eval.py` refuses to write outputs unless every arm has all 5 task-LM
-seeds at step 12000 (`--allow-partial` exists for drafting only). If you change
-a sentence that quotes a number, use the macro; if the macro does not exist,
-add it to `macros()` in the script rather than typing the value.
-
-## Evaluation protocol (v4 and v5)
-
-- **500-sentence Yelp test split**, never the 10-sentence dev set, for every
-  v4 number. The dev set is used for exactly one thing: selecting a checkpoint
-  in the early-stopping comparison.
-- 20 floors, `lambda in {0, 0.05, ..., 0.95}` (training draws `lambda ~ U[0,1)`).
-- One prompt per (sentence, lambda); N=50 task-LM samples per prompt; fp32
-  scorers; `vllm_seed` pinned per seed. **v5 samples the prompt** from the
-  training sampler (`eval_decode=sample`, torch seed = eval seed). v4 used the
-  legacy decoder, which is NOT greedy: it samples from the top-3 tokens
-  (`eval_decode=top3`, near-greedy for those policies).
-- 5 seeds at step 12000, 1 seed at the learning-curve steps (1500, ..., 10500).
-  In v4 the top-3 sampler had a fixed seed, so prompts matched across seeds on
-  one GPU model and differed across models only through the random stream.
-- 95% percentile bootstrap over sentences, 2000 resamples, **paired** across
-  arms.
+Run analysis with `/u/ad11/miniconda3/envs/prompt_opt_v3/bin/python` (numpy 2.x);
+the `prompt_opt` env's numpy 1.26 lacks `np.trapezoid`.
 
 ## Read this before trusting a number
 
-1. **The v3 campaign's checkpoints and per-lambda evals were destroyed** by a
-   scratch purge. Its scores survive only in wandb and are 10-sentence dev
-   numbers on a 10-point grid; they appear only in the seed-replication
-   subsection, labelled as such.
-2. **No pre-v2 data goes in the paper.** Recovered 2025 curves in
-   `results/recovered_prev2/` are plotted by `paper_results.py` only under an
-   explicit `--recovered` flag, into a filename the paper does not include.
-   Do not re-add them.
-3. **v4 and v5 have one training seed per arm.** The test intervals do not include
-   training-seed variation; the limitations section says so.
-4. `figures/{components,tradeoff,baseline_debug}.pdf` and
-   `tables/{results_12000,v4_test_results}.tex` are still produced by
-   `paper_results.py` but are no longer included; the v4 figures supersede them.
+1. One training run per (method, task). Test intervals cover sentences and
+   evaluation seeds, not training seeds; the limitations section says so.
+2. The three-seed replication (App. H) is a 10-sentence development-set
+   evaluation under the per-sample floor; its checkpoints were lost to a
+   scratch purge. It is supporting evidence only.
+3. The per-sample-floor (v4) policies were evaluated with the legacy top-3
+   decoder; the expectation-floor policies with sampled prompts. App. F
+   quantifies why the comparison does not hinge on this.
+4. The per-rewrite audit (Table 2) exists for Yelp only.
+5. Final checkpoints of the four-task runs live in `results/v6_*/*/ckpt.latest.pth`
+   (home); the copies on /scratch were purged in Nov 2026.

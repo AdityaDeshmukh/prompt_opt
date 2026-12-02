@@ -1,0 +1,14 @@
+% Minimal local stand-in for the CTAN `environ' package, which this cluster's
+% TeX Live lacks. neurips_2025.sty uses it only to define its `ack' (and, in
+% anonymous mode, `hide') environments via \NewEnviron{name}{code using \BODY}.
+% Implemented with amsmath's \collect@body. Replace with the real package
+% (tlmgr install environ) wherever it is available.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{environ}[2026/12/02 local minimal stand-in for environ.sty]
+\RequirePackage{amsmath}
+\newcommand{\NewEnviron}[2]{%
+  \expandafter\long\expandafter\def\csname environ@#1@handler\endcsname##1{%
+    \long\def\BODY{##1}#2}%
+  \newenvironment{#1}%
+    {\expandafter\collect@body\csname environ@#1@handler\endcsname}{}}
+\endinput
