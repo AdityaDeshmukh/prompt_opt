@@ -1,4 +1,4 @@
-# Paper: one floor-conditioned prompt policy for the whole tradeoff curve
+# Paper: Scale-Free Reinforcement Learning for Conditioned Multi-Objective Language Models
 
 General draft in NeurIPS 2025 style (9-page body + appendix), rewritten
 2026-12-02 from the single-task draft (commit d3801ba; `git show
