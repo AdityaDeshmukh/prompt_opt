@@ -1,6 +1,6 @@
 # Paper: one floor-conditioned prompt policy for the whole tradeoff curve
 
-Conference version (NeurIPS 2025 style, 9-page body + appendix), rewritten
+General draft in NeurIPS 2025 style (9-page body + appendix), rewritten
 2026-12-02 from the single-task draft (commit d3801ba; `git show
 d3801ba:paper/main.tex` for the old version).
 
@@ -12,9 +12,10 @@ make results              # regenerate every table/figure/number from data, then
 make clean
 ```
 
-- `neurips_2025.sty` is the official style. Default build = anonymous submission
-  with line numbers; `\usepackage[preprint]{neurips_2025}` for arXiv,
-  `[final]` for camera-ready.
+- `neurips_2025.sty` is the official style. Default build = general draft
+  (`preprint` option: authors shown, no line numbers, no checklist). For a
+  NeurIPS submission set `\submissiontrue` at the top of `main.tex`: anonymous,
+  line numbers, and `sections/checklist.tex` appended. `[final]` for camera-ready.
 - `environ.sty` here is a **local minimal stand-in** (the cluster's TeX Live
   lacks the CTAN package, which the NeurIPS style loads for its `ack`
   environment). Delete it wherever `environ` is installed.

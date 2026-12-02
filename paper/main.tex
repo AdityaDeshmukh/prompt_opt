@@ -2,14 +2,20 @@
 % R-REBEL (robust, group-standardized relative-reward regression) vs GRPO.
 %
 % Build:  make          (pdflatex + bibtex; no latexmk on this cluster)
-% Style:  neurips_2025.sty (official). Default = anonymous submission with line
-%         numbers; \usepackage[preprint]{neurips_2025} for arXiv,
-%         \usepackage[final]{neurips_2025} for camera-ready.
+% Format: general draft by default (authors shown, no line numbers, no
+%         checklist). Set \submissiontrue below for a NeurIPS submission
+%         (anonymous, line numbers, checklist appended). Style: neurips_2025.sty.
 % Numbers: every result in the text is a macro written by a script
 %          (see README.md); never type one by hand.
+\newif\ifsubmission
+\submissionfalse   % true: anonymous NeurIPS submission with line numbers + checklist
 \documentclass{article}
 
-\usepackage{neurips_2025}
+\ifsubmission
+  \usepackage{neurips_2025}
+\else
+  \usepackage[preprint]{neurips_2025}
+\fi
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -74,7 +80,7 @@
        Scale-Free Reward Regression for\\ Constraint-Conditioned Prompt Optimization}
 
 % Hidden in the anonymous submission; shown with [preprint] or [final].
-% TODO(authors): confirm affiliations before a non-anonymous build.
+% TODO(authors): confirm Lav's affiliation (UIUC is a placeholder).
 \author{%
   Aditya Deshmukh\thanks{Most of this work was done while the author was at the
   University of Illinois Urbana-Champaign.}\\
@@ -124,6 +130,8 @@ this happens.
 
 \appendix
 \input{sections/appendix}
-\input{sections/checklist}
+\ifsubmission
+  \input{sections/checklist}
+\fi
 
 \end{document}
