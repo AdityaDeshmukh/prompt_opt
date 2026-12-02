@@ -7,11 +7,13 @@ training-seed variation. The consistent ordering on four independently trained
 tasks, and an earlier three-seed replication on Yelp in which every \rrebel{}
 seed beat every GRPO seed (Appendix~\ref{app:seeds}), make a seed artifact
 unlikely, but a multi-seed replication is the most important missing
-experiment. We compare with GRPO in the single-update regime all our methods
-share, at the canonical KL weight; we did not evaluate several epochs per batch,
-where its clip is active, or sweep the KL weight. The reference lag and the
-loss were ablated only in a controlled bandit (Appendix~\ref{app:bandit}), not
-on the four tasks. The models are small (a policy on the $82$M-parameter
+experiment. GRPO was run in the single-update regime with the canonical KL
+weight and regularizers chosen under an earlier reward, not with several epochs
+per batch or a sweep; and because prompts are sampled with top-$k$ truncation
+while log-probabilities use the full softmax, its gradient and KL estimates are
+biased, a mismatch to which \rrebel{}'s regression target is insensitive
+(Appendix~\ref{app:grpo}). The lag and loss were ablated only in a bandit
+(Appendix~\ref{app:bandit}). The models are small (a policy on the $82$M-parameter
 \texttt{distilgpt2} and a $1.5$B-parameter task model), so the curves lie far
 below human rewrites (Figure~\ref{fig:teaser}); our claims concern the
 comparison between optimizers. The training classifiers also score the

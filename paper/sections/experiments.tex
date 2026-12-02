@@ -29,11 +29,12 @@ $\beta=0.5$, $K=150$, and the Huber or $\ell_1$ loss. We compare two GRPO
 configurations with the KL weight $\beta_{\mathrm{KL}}=0.04$
 of~\citet{shao2024deepseekmath} and a reference fixed for the whole run.
 \emph{GRPO + entropy} anchors to the initial policy, which is numerically uniform
-over the vocabulary (so the KL term is itself an entropy bonus), and adds an
-entropy bonus of $0.01$; it was the strongest GRPO configuration in preliminary
-runs. \emph{GRPO, base-LM reference} anchors to the pretrained backbone's
-next-token distribution, the analogue of RLHF's KL-to-SFT
-anchor~\citep{ouyang2022instructgpt} (Appendix~\ref{app:grpo}).
+over the vocabulary, and adds an entropy bonus of $0.01$; it was the strongest of
+the GRPO configurations we tried in preliminary runs with the per-sample floor.
+\emph{GRPO, base-LM reference} anchors to the pretrained backbone's next-token
+distribution, the analogue of RLHF's KL-to-SFT
+anchor~\citep{ouyang2022instructgpt}. Appendix~\ref{app:grpo} discusses these
+choices and how they depart from standard GRPO implementations.
 
 \paragraph{Evaluation.}
 For each test source and floor $\tau\in\{0,5,\dots,95\}$ we sample one prompt,
@@ -87,10 +88,10 @@ $\wHuberSenZero$, against $\wGentSenZero$ and $\wGbaseSenZero$ for the GRPO
 configurations, which spread their mass over many more prompts (a median of
 $\wGentPrompts$ and $\wGbasePrompts$ per floor, against $\wHuberPrompts$). Since
 the curve is evaluated by sampling, mass on poor prompts costs style at every
-floor. This is what the theory predicts: GRPO's fixed advantage is held back only
-by its KL term, which toward a near-uniform anchor favors entropy, while
-\rrebel{} concentrates by one bounded trust region per window
-(Proposition~\ref{prop:mirror}).
+floor. \rrebel{} instead concentrates by one bounded trust region per window
+(Proposition~\ref{prop:mirror}); how much of GRPO's diffuseness is due to its
+regularizers rather than to the algorithm is an open question
+(Appendix~\ref{app:grpo}).
 
 \paragraph{The expectation floor gives calibrated curves.}
 For every method and task the calibration error is between $\mtShakeLoneCalib$

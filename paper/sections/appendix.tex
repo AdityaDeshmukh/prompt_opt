@@ -660,14 +660,28 @@ reward by $4.14$ points over re-copying every $150$ steps, and adding an entropy
 bonus of $0.01$ improved it by a further $1.80$ (Table~\ref{tab:grpo-config}).
 
 \emph{The reference is close to uniform unless chosen otherwise.} Because the
-initial policy is numerically uniform, $\KL(\pol\|\pi_{\mathrm{init}})=\log V-H(\pol)$,
-so a KL penalty toward the initial policy acts as an entropy bonus rather than a
-trust region around a competent policy. \emph{GRPO + entropy} keeps this anchor
-and adds an explicit bonus; \emph{GRPO, base-LM reference} instead anchors to the
-pretrained \texttt{distilgpt2} next-token distribution (initial entropy $7.67$
-nats against $10.82$ for the uniform anchor), analogous to the KL-to-SFT anchor
-of RLHF. Neither configuration dominates the other across tasks
-(Table~\ref{tab:main}).
+initial policy is numerically uniform, the exact
+$\KL(\pol\|\pi_{\mathrm{init}})=\log V-H(\pol)$ would act as an entropy bonus
+rather than a trust region around a competent policy. \emph{GRPO + entropy}
+keeps this anchor and adds an explicit bonus; \emph{GRPO, base-LM reference}
+instead anchors to the pretrained \texttt{distilgpt2} next-token distribution
+(initial entropy $7.67$ nats against $10.82$ for the uniform anchor), analogous
+to the KL-to-SFT anchor of RLHF. Neither configuration dominates the other across
+tasks (Table~\ref{tab:main}).
+
+\emph{Sampler and log-probabilities.} All methods sample each prompt token from
+the policy truncated to its $200$ most likely tokens, but compute
+log-probabilities, the KL term and the entropy under the full softmax. For
+\rrebel{} this is consistent with the theory: the regression is defined for any
+sampler, and Theorem~\ref{thm:consistency} identifies the policy on the
+sampler's support. GRPO's estimators instead assume that samples come from the
+policy being differentiated, so its policy-gradient term is biased, and its $k_3$
+KL estimate, evaluated only on sampled tokens, constrains the policy much less
+than the exact KL once the policy concentrates. Standard implementations sample
+from the full policy by default. A GRPO baseline with consistent sampling, an
+exact or renormalized KL, several updates per batch and regularizers re-tuned
+for the expectation floor would be a stronger comparison than the two
+configurations reported here.
 
 \begin{table}[h]
 \centering
