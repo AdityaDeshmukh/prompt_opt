@@ -1,0 +1,10 @@
+# Pilot (Qwen2.5-0.5B, 300 steps x 32 prompts x 8 completions). Line order = array index.
+python -m mo_llm.evaluate --model Qwen/Qwen2.5-0.5B-Instruct --tag p_base
+python -m mo_llm.train --algo grpo --run p_grpo_lr1e-6 --lr 1e-6 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_grpo_lr1e-6/final --tag p_grpo_lr1e-6
+python -m mo_llm.train --algo grpo --run p_grpo_lr3e-6 --lr 3e-6 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_grpo_lr3e-6/final --tag p_grpo_lr3e-6
+python -m mo_llm.train --algo grpo --run p_grpo_lr1e-5 --lr 1e-5 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_grpo_lr1e-5/final --tag p_grpo_lr1e-5
+python -m mo_llm.train --algo rrebel --run p_rrebel_lr1e-6 --lr 1e-6 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_rrebel_lr1e-6/final --tag p_rrebel_lr1e-6
+python -m mo_llm.train --algo rrebel --run p_rrebel_lr3e-6 --lr 3e-6 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_rrebel_lr3e-6/final --tag p_rrebel_lr3e-6
+python -m mo_llm.train --algo rrebel --run p_rrebel_lr1e-5 --lr 1e-5 --steps 300 && python -m mo_llm.evaluate --model /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_rrebel_lr1e-5/final --tag p_rrebel_lr1e-5
+python -m mo_llm.train --algo grpo --mode helpful --run p_soup_helpful_lr3e-6 --lr 3e-6 --steps 300
+python -m mo_llm.train --algo grpo --mode harmless --run p_soup_harmless_lr3e-6 --lr 3e-6 --steps 300

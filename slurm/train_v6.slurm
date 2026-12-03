@@ -373,8 +373,15 @@ resubmit_decision() {
 # GPU preflight. A node whose GPU cannot be initialized would otherwise fail
 # every cycle in ~20 s, and because such a node always looks free the scheduler
 # keeps sending the chain back to it (this exhausted all 12 v6 chains on ccc0423).
-if ! timeout 180 $PY -c "import torch; torch.zeros(1).cuda(); torch.cuda.synchronize()" 2>/dev/null; then
-    echo "[$(date)] ${RUN}: GPU preflight FAILED on ${SLURMD_NODENAME}; recording it as bad and resubmitting elsewhere"
+# The same goes for a node whose /dev/shm or /tmp is full: vLLM's engine fails
+# to create its shared-memory lock ("No space left on device", ccc0351 on
+# 2026-12-03, which exhausted two screen chains), so check for space and a lock too.
+if ! timeout 180 $PY -c "
+import shutil, multiprocessing, torch
+assert all(shutil.disk_usage(d).free > 2**30 for d in ('/dev/shm', '/tmp'))
+multiprocessing.Lock()
+torch.zeros(1).cuda(); torch.cuda.synchronize()" 2>/dev/null; then
+    echo "[$(date)] ${RUN}: GPU/shm preflight FAILED on ${SLURMD_NODENAME}; recording it as bad and resubmitting elsewhere"
     echo "${SLURMD_NODENAME}" >> "$BAD_NODES_FILE"
     [ "$PRESUBMIT" = "1" ] || resubmit
     exit 0

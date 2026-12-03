@@ -1,0 +1,2 @@
+# Rewarded Soups evaluation of the pilot ingredients (run after both finish).
+for lam in 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0; do python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam $lam --tag p_soup_lr3e-6 || exit 1; done
