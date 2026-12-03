@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--max_completion", type=int, default=256)
     ap.add_argument("--vllm_mem", type=float, default=0.3)
     ap.add_argument("--save_steps", type=int, default=100)
+    ap.add_argument("--beta", type=float, default=None,
+                    help="GRPO KL coefficient; default: TRL's (0.0, no reference model)")
     ap.add_argument("--rrebel_beta", type=float, default=0.5)
     ap.add_argument("--rrebel_lag", type=int, default=50)
     ap.add_argument("--rrebel_loss", default="huber")
@@ -81,7 +83,7 @@ def main():
     )
     if a.algo == "grpo":
         from trl import GRPOConfig as Config, GRPOTrainer as Trainer
-        cfg = Config(**common)
+        cfg = Config(**common, **({} if a.beta is None else {"beta": a.beta}))
     else:
         from mo_llm.rrebel_trainer import RRebelConfig as Config, RRebelTrainer as Trainer
         cfg = Config(**common, rrebel_beta=a.rrebel_beta, rrebel_lag=a.rrebel_lag, rrebel_loss=a.rrebel_loss)

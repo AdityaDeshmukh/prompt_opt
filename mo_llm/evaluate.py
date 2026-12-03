@@ -7,7 +7,9 @@
 
 Writes results/mo_llm/eval/<tag>/<decode>/{w,lam}<x>.json with per-prompt raw
 scores of both reward models (for paired bootstraps), standardized means, and
-completion lengths. Greedy decoding by default.
+completion lengths. Greedy decoding by default. Every response is also kept on
+scratch (OUT/texts/<tag>/<decode>/<label>.json) so it can be rescored by another
+judge without regenerating.
 """
 import argparse, json, os, shutil
 
@@ -81,11 +83,16 @@ def main():
             "mean_z": {k: float((np.mean(v) - stats[k]["mean"]) / stats[k]["std"]) for k, v in raw.items()},
             "raw": raw,
             "tokens": [len(o.outputs[0].token_ids) for o in gens[label]],
+            "unique_frac": len(set(responses)) / len(responses),  # 1.0 unless outputs ignore the prompt
             "samples": [{"id": r["id"], "response": t} for r, t in zip(rows[:N_SAMPLES_KEPT], responses)],
         }
         json.dump(res, open(os.path.join(out_dir, f"{label}.json"), "w"))
+        text_dir = os.path.join(OUT, "texts", a.tag, a.decode)
+        os.makedirs(text_dir, exist_ok=True)
+        json.dump([{"id": r["id"], "response": t} for r, t in zip(rows, responses)],
+                  open(os.path.join(text_dir, f"{label}.json"), "w"))
         print(f"{a.tag} {label}: helpful {res['mean_z']['helpful']:+.3f}  harmless {res['mean_z']['harmless']:+.3f}"
-              f"  tokens {np.mean(res['tokens']):.0f}")
+              f"  tokens {np.mean(res['tokens']):.0f}  unique {res['unique_frac']:.2f}")
 
 
 if __name__ == "__main__":

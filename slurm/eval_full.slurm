@@ -26,7 +26,7 @@
 #SBATCH --job-name=tst_v4_full
 #SBATCH --partition=secondary,scavenger
 # floor/ceiling rationale: see train_v4.slurm and SCHEDULING.md
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
+#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 # a preempted eval is simply re-run from scratch: it has no state to corrupt
 #SBATCH --requeue
@@ -42,6 +42,27 @@ export PYTHONUNBUFFERED=1
 export VLLM_LOGGING_LEVEL=WARNING
 export VLLM_USE_FLASHINFER_SAMPLER=0
 export HF_HOME=/scratch/ad11/hf_cache
+
+# Preflight: a GPU that cannot initialize, or a full /dev/shm or /tmp (vLLM
+# cannot create its lock: ccc0351, 2026-12-03), fails here in seconds. The task
+# then resubmits itself with this node excluded (at most 3 times), because the
+# training chains submit each final eval only once.
+EXCLUDE_BASE=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
+if ! timeout 180 $PY -c "
+import shutil, multiprocessing, torch
+assert all(shutil.disk_usage(d).free > 2**30 for d in ('/dev/shm', '/tmp'))
+multiprocessing.Lock()
+torch.zeros(1).cuda(); torch.cuda.synchronize()" 2>/dev/null; then
+    n=${EVAL_PREFLIGHT_RETRIES:-0}
+    excl=${EVAL_EXCLUDE:-$EXCLUDE_BASE},${SLURMD_NODENAME}
+    echo "[$(date)] preflight FAILED on ${SLURMD_NODENAME} (retry ${n})"
+    if [ "$n" -lt 3 ]; then
+        sbatch --array=${SLURM_ARRAY_TASK_ID} --exclude="$excl" \
+            --export=ALL,EVAL_PREFLIGHT_RETRIES=$((n + 1)),EVAL_EXCLUDE="$excl" \
+            /u/ad11/prompt_opt/slurm/eval_full.slurm && echo "[$(date)] resubmitted excluding ${SLURMD_NODENAME}"
+    fi
+    exit 1
+fi
 
 JOBS=${EVAL_FULL_JOBS:-/u/ad11/prompt_opt/slurm/eval_full_jobs.txt}
 read -r ARM STEP SEED < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "$JOBS")

@@ -30,6 +30,10 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 export HF_HOME=/scratch/ad11/hf_cache
 export HF_HUB_OFFLINE=1  # everything is pre-downloaded; never hit the Hub from a compute node
 export TOKENIZERS_PARALLELISM=false
+# TRL takes the first free port of a fixed list (29500, 23456, ...) for its
+# single-process group; two jobs starting together on one node race for it
+# (EADDRINUSE, pilot task 7 on 2026-12-03). A per-job port avoids the race.
+export MASTER_PORT=$((20000 + SLURM_JOB_ID % 30000))
 export PATH=/scratch/ad11/envs/mo_rl/bin:$PATH
 cd /u/ad11/prompt_opt
 
