@@ -2,6 +2,7 @@
 
     python analysis/grpo_check_summary.py argmax   # most-likely-prompt re-eval of the final checkpoints
     python analysis/grpo_check_summary.py screen   # GRPO screen arms vs the paper's arms on Yelp
+    python analysis/grpo_check_summary.py extension  # gs_trl200 to 12000 steps vs R-REBEL seed 0
 
 argmax: results/<c>/<run>/test_argmax/output.step.<S>.seed0.json (slurm/eval_argmax_<c>.txt)
         against the sampled-prompt evaluation in results/<c>/full_eval_summary.json.
@@ -96,7 +97,43 @@ def screen():
     return rows
 
 
+EXT_STEPS = (1500, 3000, 4500, 6000, 7500, 9000, 10500, 12000)
+
+
+def extension():
+    """gs_trl200 run on to 12000 steps (2026-12-03) vs R-REBEL seed 0 on the same
+    Yelp test sources at every shared step; paired bootstrap over test sentences
+    (one training seed each, so training-seed variance is NOT in the interval)."""
+    def run(c, a, st):
+        p = os.path.join(ROOT, "results", c, f"{c}_{a}_seed0", "test_full", f"output.step.{st}.seed0.json")
+        return fe.seed_avg([fe.load(p)]) if os.path.exists(p) else None
+    out = {}
+    print(f"{'step':>6s} {'gs_trl200':>9s} {'Huber':>6s} {'L1':>6s}   Huber - trl200       L1 - trl200")
+    for st in EXT_STEPS:
+        G = run("grpo_screen", "gs_trl200", st)
+        R = {r: run("v5", r, st) for r in ("rrebel_huber_std", "rrebel_l1_std")}
+        if G is None or any(v is None for v in R.values()):
+            continue
+        n = G["content"].shape[1]
+        rng = np.random.default_rng(0)
+        idxs = [rng.integers(0, n, n) for _ in range(fe.B)]
+        row = {"gs_trl200": fe.metrics(G)["hv"]}
+        cells = []
+        for r, A in R.items():
+            row[r] = fe.metrics(A)["hv"]
+            d = [fe.metrics(A, i)["hv"] - fe.metrics(G, i)["hv"] for i in idxs]
+            lo, hi = np.percentile(d, [2.5, 97.5])
+            row[f"{r}-gs_trl200"] = {"diff": row[r] - row["gs_trl200"], "lo": float(lo), "hi": float(hi)}
+            cells.append(f"{row[r] - row['gs_trl200']:+5.1f} [{lo:+.1f}, {hi:+.1f}]")
+        out[st] = row
+        print(f"{st:6d} {row['gs_trl200']:9.1f} {row['rrebel_huber_std']:6.1f} {row['rrebel_l1_std']:6.1f}   " + "   ".join(cells))
+    S = json.load(open(os.path.join(ROOT, "results", "v5", "full_eval_summary.json")))
+    print("R-REBEL 5-seed finals @12000: " + ", ".join(
+        f"{a} {S['arms'][a]['hv']['point']:.1f}" for a in ("rrebel_huber_std", "rrebel_l1_std")))
+    return out
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "screen"
-    res = {"argmax": argmax, "screen": screen}[mode]()
+    res = {"argmax": argmax, "screen": screen, "extension": extension}[mode]()
     json.dump(res, open(os.path.join(ROOT, "results", f"grpo_check_{mode}.json"), "w"), indent=1)

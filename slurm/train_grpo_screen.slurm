@@ -230,8 +230,10 @@ fi
 submit_final_eval() {
     # 3 lines per arm in eval_grpo_screen_jobs.txt, in GS_ARMS order: seed 0 at
     # 1500, 3000, 4500 -- the steps at which R-REBEL's v5 learning curve exists.
-    sbatch --array=$((3 * A))-$((3 * A + 2)) \
-        --export=ALL,EVAL_CAMPAIGN=${CAMPAIGN},EVAL_DECODE=sample,EVAL_RANDOM_SEED=seed,EVAL_FULL_JOBS=/u/ad11/prompt_opt/slurm/eval_grpo_screen_jobs.txt \
+    # An extension past 4500 (GS_MAX_STEPS) names its own job file and lines:
+    #   GS_EVAL_JOBS=.../eval_grpo_screen_ext_jobs.txt GS_EVAL_ARRAY=0-4
+    sbatch --array=${GS_EVAL_ARRAY:-$((3 * A))-$((3 * A + 2))} \
+        --export=ALL,EVAL_CAMPAIGN=${CAMPAIGN},EVAL_DECODE=sample,EVAL_RANDOM_SEED=seed,EVAL_FULL_JOBS=${GS_EVAL_JOBS:-/u/ad11/prompt_opt/slurm/eval_grpo_screen_jobs.txt} \
         /u/ad11/prompt_opt/slurm/eval_full.slurm && touch "${RUN_DIR}/.final_eval_submitted"
 }
 
