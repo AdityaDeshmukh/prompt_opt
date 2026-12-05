@@ -1,2 +1,13 @@
-# Rewarded Soups evaluation of the pilot ingredients (run after both finish).
-for lam in 0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0; do python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam $lam --tag p_soup_lr3e-6 || exit 1; done
+# Rewarded Soups evaluation of the pilot ingredients, one mixture per line (run after both finish).
+# 45-min cap per mixture: the first attempt hung silently in vLLM startup on ccc0496 (2026-12-03).
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.0 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.1 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.2 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.3 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.4 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.5 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.6 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.7 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.8 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 0.9 --tag p_soup_lr3e-6
+timeout 2700 python -m mo_llm.evaluate --soup /scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_helpful_lr3e-6/final,/scratch/ad11/prompt_opt/outputs/mo_llm/runs/p_soup_harmless_lr3e-6/final --lam 1.0 --tag p_soup_lr3e-6

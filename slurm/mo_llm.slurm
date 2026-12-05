@@ -16,7 +16,7 @@
 #SBATCH --mem=64G
 #SBATCH --job-name=mo_llm
 #SBATCH --partition=secondary,scavenger
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
+#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351,ccc0333,ccc0496,ccc0497,ccc0499
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 #SBATCH --requeue
 #SBATCH --output=/u/ad11/prompt_opt/logs/%x_%A_%a.out

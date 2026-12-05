@@ -128,7 +128,7 @@ def extension():
         out[st] = row
         print(f"{st:6d} {row['gs_trl200']:9.1f} {row['rrebel_huber_std']:6.1f} {row['rrebel_l1_std']:6.1f}   " + "   ".join(cells))
     S = json.load(open(os.path.join(ROOT, "results", "v5", "full_eval_summary.json")))
-    print("R-REBEL 5-seed finals @12000: " + ", ".join(
+    print("R-REBEL finals @12000 (5 eval seeds, 1 training run): " + ", ".join(
         f"{a} {S['arms'][a]['hv']['point']:.1f}" for a in ("rrebel_huber_std", "rrebel_l1_std")))
     return out
 
