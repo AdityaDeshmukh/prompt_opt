@@ -23,6 +23,11 @@ from mo_llm.common import DATA, OUT, RESULTS, WEIGHTS, messages
 from mo_llm.rewards import RewardScorer, load_stats
 
 N_SAMPLES_KEPT = 5
+# make_soup runs multi-threaded CPU tensor ops in this process; vLLM's default
+# fork of its engine process after that deadlocked silently (2026-12-03/05: every
+# freshly built soup hung until the time limit; a soup built by an earlier
+# process evaluated in 90 s). spawn starts the engine clean.
+os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
 
 
 def make_soup(helpful_dir, harmless_dir, lam, dest):
