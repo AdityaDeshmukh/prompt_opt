@@ -1,10 +1,20 @@
 from typing import Tuple
-from tst_data_utils import (TextStyleTransferDataset, 
-                            load_text_style_transfer_dataset)
+from tst_data_utils import (TextStyleTransferDataset,
+                            load_text_style_transfer_dataset,
+                            load_summarization_dataset)
 from omegaconf import DictConfig
 
 def make_text_style_transfer_datasets(
-        config: "DictConfig") -> Tuple[TextStyleTransferDataset]: 
+        config: "DictConfig") -> Tuple[TextStyleTransferDataset]:
+    if config.get('task_type', 'tst') == 'summarization':
+        # E4: sources are articles; the reference summaries ride in the
+        # target_labels slot, which only the score module reads
+        data_dict = {}
+        for split in ['train', 'dev', 'test']:
+            articles, refs = load_summarization_dataset(
+                config.dataset, split, config.base_path, config.max_size)
+            data_dict[split] = TextStyleTransferDataset(articles, refs)
+        return data_dict['train'], data_dict['dev'], data_dict['test']
     assert config.direction in ['0_to_1', '1_to_0']
     label = int(config.direction[0])
     data_dict = {}
@@ -61,6 +71,9 @@ def get_style_classifier(
     split: str, 
     config: "DictConfig"
 ) -> str: 
+    # E4 (task_type=summarization) has no style classifier
+    if config.get('task_type', 'tst') == 'summarization':
+        return None
     # v6 tasks name their classifier explicitly (an HF id or a local path); the
     # same classifier is used for training and evaluation, as for Yelp
     if config.get('style_classifier_path', None):

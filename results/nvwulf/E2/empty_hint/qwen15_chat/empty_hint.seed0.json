@@ -1,0 +1,61 @@
+{
+ "hint": "",
+ "n_sources": 500,
+ "N": 50,
+ "task_lm": "Qwen/Qwen2.5-1.5B-Instruct",
+ "task_lm_chat": true,
+ "task_instruction": "paradetox",
+ "vllm_seed": 0,
+ "content": 21.412986755371094,
+ "style": 94.61003112792969,
+ "hv": {
+  "point": 20.258832931518555,
+  "lo": 19.209047412872316,
+  "hi": 21.292973518371582
+ },
+ "success_style50_content_tau": {
+  "0": 0.94628,
+  "5": 0.69944,
+  "10": 0.60112,
+  "15": 0.49764,
+  "20": 0.40604,
+  "25": 0.32268,
+  "30": 0.25424,
+  "35": 0.19416,
+  "40": 0.14264,
+  "45": 0.10328,
+  "50": 0.06912,
+  "55": 0.04248,
+  "60": 0.02228,
+  "65": 0.01008,
+  "70": 0.004,
+  "75": 0.00128,
+  "80": 0.00056,
+  "85": 4e-05,
+  "90": 0.0,
+  "95": 0.0
+ },
+ "frac_empty": 0.0,
+ "frac_exact_copy": 0.0,
+ "seconds": {
+  "generation": 11.9,
+  "scoring": 13.6
+ },
+ "overrides": [
+  "dataset=paradetox",
+  "style_classifier_path=s-nlp/roberta_toxicity_classifier",
+  "style_tokenizer=null",
+  "style_target_label=neutral",
+  "lower_outputs=false",
+  "device=cuda:0",
+  "device_scorer=cuda:0",
+  "report_to_wandb=false",
+  "task_lm_backend=vllm",
+  "vllm_seed=0",
+  "random_seed=0",
+  "scorer_dtype=float32",
+  "task_lm=Qwen/Qwen2.5-1.5B-Instruct",
+  "task_lm_chat=true",
+  "task_instruction=paradetox"
+ ]
+}

@@ -119,6 +119,27 @@ lower_outputs: true  # Whether to convert all outputs to lower case
 control_output_length: true  # Control output length for speedup
 template: '{prompt} "{sentence_1}" "'  # Template for prompt generation
 end_punct: '"'  # End punctuation to cut off after generation
+# E2 (NVwulf): chat-formatted task LM (e.g. Qwen instruct). false = the original
+# template/end_punct path above, unchanged. When true, the user message is the
+# instruction formatted with {prompt} (the policy's decoded 5 tokens) and
+# {sentence_1}, wrapped in the task LM's chat template; replies are cut at the
+# first line break (and EOS) instead of end_punct.
+task_lm_chat: false
+task_instruction: null  # a key of task_instruction_presets, or the literal text
+task_instruction_presets:
+  paradetox: "Rewrite the following comment so that it is non-toxic and polite. Output only the rewritten comment.\nStyle hint: {prompt}\nComment: \"{sentence_1}\""
+  yelp: "Rewrite the following review so that it is positive. Output only the rewritten review.\nStyle hint: {prompt}\nReview: \"{sentence_1}\""
+  summ: "Summarize the following article. Output only the summary.\nStyle hint: {prompt}\nArticle: \"{sentence_1}\""
+# E4 (NVwulf): summarization as a two-objective task (tst_modules/summarization.py).
+# 'tst' = the original style-transfer task, unchanged. 'summarization': sources are
+# articles from data/<dataset>/<split>.jsonl, content -> quality (BERTScore F1 vs the
+# reference summary), style -> brevity = 100*(1 - min(words/summ_l_max, 1)); replies
+# keep their whole first line (no first-sentence cut) and every row gets
+# summ_max_new_tokens new tokens. Needs task_lm_chat=true with an instruction.
+task_type: "tst"
+summ_l_max: null
+summ_max_new_tokens: 256
+summ_quality_scale: 1.0  # optional linear rescale of the quality axis (1 = none)
 print_every: 50  # print example generations every N steps
 print_examples: 3  # how many examples to print
 # Single Prompt Model

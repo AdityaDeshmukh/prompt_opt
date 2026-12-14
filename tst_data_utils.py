@@ -86,6 +86,31 @@ def load_text_style_transfer_dataset(
     return source_texts, target_labels
 
 
+def load_summarization_dataset(
+    dataset: str,
+    split: str,
+    base_path: str,
+    max_size: Optional[int],
+) -> Tuple[List[str]]:
+    """E4 (task_type=summarization): data/<dataset>/<split>.jsonl, one
+    {"article": ..., "summary": ...} object per line, written by
+    experiments/e4_prepare_data.py. Returns (articles, reference summaries)."""
+    import json
+    assert split in ['train', 'dev', 'test']
+    full_filepath = os.path.join(base_path, dataset, f'{split}.jsonl')
+    articles, summaries = [], []
+    with open(full_filepath) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            articles.append(rec['article'])
+            summaries.append(rec['summary'])
+    if max_size is not None:
+        articles, summaries = articles[:max_size], summaries[:max_size]
+    return articles, summaries
+
+
 def preprocess_input(text):
     text = re.sub(r'\s{2,}', ' ', text)
     text = re.sub(r'(.*?)( )([\.,!?\'])', r'\1\3', text)
