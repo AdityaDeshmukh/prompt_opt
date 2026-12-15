@@ -217,6 +217,7 @@ The paper's evaluation summary (`results/v6_paradetox/full_eval_summary.json`, k
   - On the training-time dev evaluation (`eval/outputs.step.*.json`, 10 sources × 10 floors), GRPO is also ahead at step 1,500: dev HV 45 vs 42, dev reward 31.9 vs 20.8. R-REBEL's dev HV leads from step 3,000 (51 vs 49), and its dev reward leads from step 4,500.
   - So this run's GPT-2 GRPO lead at step 1,500 matches the paper's runs. The short protocol is not the cause.
 - **E3 tests this directly.** It runs the paper's full protocol (12,000 steps, N = 50) for both arms with seeds 1 and 2. If GRPO lands near 49–50 there, N is the likely cause here. If it varies widely, the seed is.
+  - **Update, after E3 finished** ([E3 report](../E3/report.md)). At step 3,000, GRPO with N = 50 scored 49.3, 51.3 and 48.4 test HV in training seeds 0, 1 and 2 (task-LM seed 0). All three are below this run's 55.4 with N = 16, so by the test above, N is the likely cause. R-REBEL at step 3,000 scored 56.0, 43.1 and 53.9 (this run: 56.7).
 
 ## 5. Learned hints
 

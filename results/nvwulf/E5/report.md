@@ -190,7 +190,7 @@ The full table (also τ = 30 and 70) is in [e5_tables.md](e5_tables.md).
 
 - **One training seed per run.** The five task-LM seeds only measure evaluation noise. For a sense of the training-seed noise: in E2, the MLP GRPO run scored 55.4 at step 3,000, while the paper's own GRPO run scored 49.3 at the same step (with N = 50 instead of 16). A gap of about 6 HV between two GRPO runs is therefore possible.
   - So the GRPO gap at lr 1e-3 (−2.9) and the arm ranking within HyperLoRA at lr 1e-3 (1.2) are within that range and should not be read as settled.
-  - The effect of the learning rate on R-REBEL (+8.2) is larger than that range. The R-REBEL gap to the MLP head at lr 1e-3 (−5.4) is close to its edge. E3 will give a better estimate of the training-seed noise.
+  - The effect of the learning rate on R-REBEL (+8.2) is larger than that range. The R-REBEL gap to the MLP head at lr 1e-3 (−5.4) is close to its edge. E3 has since finished ([E3 report](../E3/report.md)): over three training seeds with the full protocol, GRPO's HV ranged over 4.3 points (49.3–53.6) and R-REBEL's over 20 (44.6–64.7), because one R-REBEL seed never started learning.
 - **Short protocol.** 3,000 steps is a quarter of the paper's 12,000. The R-REBEL lr 1e-3 run was still improving at step 3,000 (Section 3), so a longer run may close more of the gap to the MLP head.
 - **Only HyperLoRA's learning rate was varied.** The MLP head was not rerun at lr 1e-3, and lr 1e-3 is not a tuned value for HyperLoRA either: I tried one value. The comparison "HyperLoRA lr 1e-3 vs MLP lr 1e-4" therefore gives HyperLoRA one extra try that the MLP head did not get.
 - **Possible follow-ups (not run; outside the brief, so they need approval):**
