@@ -16,7 +16,7 @@
 #SBATCH --partition=secondary,csl
 # multi-partition (secondary,csl): no single feature is valid in BOTH partitions,
 # so exclude slow (V100/T4) and <40GB (A30) nodes instead of whitelisting features
-#SBATCH --exclude=ccc0215,ccc0286,ccc0287,ccc0478
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478
 #SBATCH --requeue
 #SBATCH --array=0-3%4
 #SBATCH --output=/u/ad11/prompt_opt/logs/%x_%A_%a.out

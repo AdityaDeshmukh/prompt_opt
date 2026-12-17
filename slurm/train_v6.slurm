@@ -46,7 +46,7 @@
 #   QuadroRTX6000 ccc0232-ccc0236 (24 GB)
 # ccc0423 added 2026-10-18: its GPUs fail CUDA init ("busy or unavailable");
 # every v6 chain was drawn onto it after a preemption and burned its retries there.
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
 #
 # CEILING (--prefer): a SOFT constraint -- take a fast GPU if one is free, else
 # take any eligible one rather than idle. Measured s/step over 27,750 steps:
@@ -208,7 +208,7 @@ PART=${V6_PART:-secondary,scavenger}
 # Nodes whose GPU failed the start-of-cycle preflight (shared by every v6 chain).
 # Every resubmit excludes them; the command-line --exclude overrides the header.
 BAD_NODES_FILE=/u/ad11/prompt_opt/results/v6_bad_nodes.txt
-STATIC_EXCLUDE=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
+STATIC_EXCLUDE=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423
 exclude_list() {
     local bad; bad=$(sort -u "$BAD_NODES_FILE" 2>/dev/null | paste -sd, -)
     echo "${STATIC_EXCLUDE}${bad:+,$bad}"

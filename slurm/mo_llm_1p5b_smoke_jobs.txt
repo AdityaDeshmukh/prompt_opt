@@ -1,0 +1,4 @@
+# 1.5B smoke: checkpoint/resume, then 10-step timing at full batch (32 prompts x 8) with one full checkpoint.
+bash scripts/mo_llm_resume_smoke.sh
+python -m mo_llm.train --algo rrebel --policy 1.5b --run m_smoke_rrebel --lr 1e-6 --steps 10 --save_steps 10 --rrebel_lag 10
+python -m mo_llm.train --algo grpo --policy 1.5b --beta 0.04 --run m_smoke_grpokl --lr 1e-6 --steps 10 --save_steps 10

@@ -26,7 +26,7 @@
 #SBATCH --job-name=tst_v4_full
 #SBATCH --partition=secondary,scavenger
 # floor/ceiling rationale: see train_v4.slurm and SCHEDULING.md
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 # a preempted eval is simply re-run from scratch: it has no state to corrupt
 #SBATCH --requeue
@@ -47,7 +47,7 @@ export HF_HOME=/scratch/ad11/hf_cache
 # cannot create its lock: ccc0351, 2026-12-03), fails here in seconds. The task
 # then resubmits itself with this node excluded (at most 3 times), because the
 # training chains submit each final eval only once.
-EXCLUDE_BASE=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
+EXCLUDE_BASE=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351
 if ! timeout 180 $PY -c "
 import shutil, multiprocessing, torch
 assert all(shutil.disk_usage(d).free > 2**30 for d in ('/dev/shm', '/tmp'))
@@ -88,9 +88,12 @@ case "$CAMPAIGN" in
     v5) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;
     v6_*) source /u/ad11/prompt_opt/slurm/tasks.sh
           V5_ARGS="reward_constraint=expectation constraint_kappa=5.0 $(task_args ${CAMPAIGN#v6_})" ;;
-    grpo_screen) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;   # Yelp
+    grpo_screen|finals_yelp) V5_ARGS="reward_constraint=expectation constraint_kappa=5.0" ;;   # Yelp
+    finals_*) source /u/ad11/prompt_opt/slurm/tasks.sh
+          V5_ARGS="reward_constraint=expectation constraint_kappa=5.0 $(task_args ${CAMPAIGN#finals_})" ;;
 esac
-RUN=${CAMPAIGN}_${ARM}_seed0
+# EVAL_TRAIN_SEED: the run's TRAINING seed (finals); SEED above is the task-LM seed.
+RUN=${CAMPAIGN}_${ARM}_seed${EVAL_TRAIN_SEED:-0}
 RUN_DIR=/scratch/ad11/prompt_opt/outputs/${CAMPAIGN}/${RUN}
 CKPT=${RUN_DIR}/ckpt/ckpt.step.${STEP}.pth
 ARCHIVE_DIR=/u/ad11/prompt_opt/results/${CAMPAIGN}/${RUN}/${SUBDIR}

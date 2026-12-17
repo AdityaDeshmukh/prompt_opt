@@ -159,7 +159,11 @@ def validate():
 
 
 def judge_tag(tag, decode):
-    rows = {r["id"]: r for r in map(json.loads, open(os.path.join(DATA, "test.jsonl")))}
+    splits = {json.load(open(p)).get("split", "test")
+              for p in glob.glob(os.path.join(RESULTS, "eval", tag, decode, "*.json"))}
+    assert len(splits) == 1, f"{tag}: responses from several splits {splits}"
+    split = splits.pop()
+    rows = {r["id"]: r for r in map(json.loads, open(os.path.join(DATA, f"{split}.jsonl")))}
     files = sorted(glob.glob(os.path.join(OUT, "texts", tag, decode, "*.json")))
     assert files, f"no saved responses for {tag}/{decode}: re-run mo_llm.evaluate"
     labels = [os.path.basename(f)[:-5] for f in files]
@@ -179,7 +183,7 @@ def judge_tag(tag, decode):
     os.makedirs(out_dir, exist_ok=True)
     for lab in labels:
         ev = json.load(open(os.path.join(RESULTS, "eval", tag, decode, f"{lab}.json")))
-        res = {"tag": tag, "label": lab, "w": ev.get("w"), "lam": ev.get("lam"), "decode": decode,
+        res = {"tag": tag, "label": lab, "w": ev.get("w"), "lam": ev.get("lam"), "decode": decode, "split": split,
                "judge": JUDGE, "n": len(ids), "ids": ids, "scores": scores[lab],
                "mean": {o: float(np.mean(v)) for o, v in scores[lab].items()},
                "digit_mass_min": {o: float(np.min(v)) for o, v in mass[lab].items()},

@@ -9,7 +9,7 @@
 #SBATCH --mem=48G
 #SBATCH --job-name=tst_outcomes
 #SBATCH --partition=secondary,scavenger
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 #SBATCH --output=/u/ad11/prompt_opt/logs/%x_%j.out
 #SBATCH --error=/u/ad11/prompt_opt/logs/%x_%j.err

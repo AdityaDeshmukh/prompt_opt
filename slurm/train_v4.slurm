@@ -61,7 +61,7 @@
 #   TeslaT4       ccc0286 ccc0287
 #   A30 (24 GB)   ccc0478
 #   QuadroRTX6000 ccc0232-ccc0236 (24 GB)
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236
 #
 # CEILING (--prefer): a SOFT constraint -- take a fast GPU if one is free, else
 # take any eligible one rather than idle. Measured s/step over 27,750 steps:

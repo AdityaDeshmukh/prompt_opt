@@ -26,7 +26,7 @@
 # multi-partition job can't whitelist features valid in both partitions, so we
 # instead drop slow/small cards (V100/T4 = emulated bf16; A30 = 24GB, too small
 # for mgbs). Leaves A40/A100/H100/RTXA6000 (secondary) + L40S (csl), all >=40GB.
-#SBATCH --exclude=ccc0215,ccc0286,ccc0287,ccc0478
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478
 # explicit no-requeue: the EXIT trap owns chain continuation. With requeue,
 # preemption would BOTH requeue the job AND let the trap resubmit -> two
 # concurrent chains for one run corrupting each other's checkpoints.

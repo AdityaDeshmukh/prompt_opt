@@ -4,6 +4,7 @@
 # lines may chain several with &&). Blank lines and # comments are skipped.
 #
 #   sbatch --array=0-N --export=ALL,MO_JOBS=/u/ad11/prompt_opt/slurm/mo_llm_<stage>_jobs.txt slurm/mo_llm.slurm
+#   (1.5B: add the same --constraint to the command and to MO_SBATCH_ARGS so resubmissions keep it)
 #
 # Environment: /scratch/ad11/envs/mo_rl, a venv layered on prompt_opt_v3
 # (--system-site-packages) that adds trl==1.19.0, datasets, accelerate, peft.
@@ -16,7 +17,7 @@
 #SBATCH --mem=64G
 #SBATCH --job-name=mo_llm
 #SBATCH --partition=secondary,scavenger
-#SBATCH --exclude=ccc0089,ccc0090,ccc0215,ccc0286,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351,ccc0333,ccc0496,ccc0497,ccc0499
+#SBATCH --exclude=ccc0215,ccc0287,ccc0478,ccc0232,ccc0233,ccc0234,ccc0235,ccc0236,ccc0423,ccc0351,ccc0333,ccc0496,ccc0497,ccc0499,ccc0422
 #SBATCH --prefer=H100|h100|h200|rtx6000b
 #SBATCH --requeue
 #SBATCH --output=/u/ad11/prompt_opt/logs/%x_%A_%a.out
@@ -49,11 +50,29 @@ import shutil, multiprocessing, torch
 assert all(shutil.disk_usage(d).free > 2**30 for d in ('/dev/shm', '/tmp'))
 multiprocessing.Lock()
 torch.zeros(1).cuda(); torch.cuda.synchronize()" 2>/dev/null; then
-    echo "[$(date)] preflight FAILED on ${SLURMD_NODENAME}; add it to --exclude and resubmit this task"
+    excl=${MO_EXCLUDE:-$(grep -oP '(?<=^#SBATCH --exclude=).*' /u/ad11/prompt_opt/slurm/mo_llm.slurm)},${SLURMD_NODENAME}
+    echo "[$(date)] preflight FAILED on ${SLURMD_NODENAME}"
+    n=${MO_PREFLIGHT_RETRIES:-0}
+    if [ "$n" -lt 3 ]; then
+        sbatch --array=${SLURM_ARRAY_TASK_ID} ${MO_SBATCH_ARGS} --exclude="$excl" \
+            --export=ALL,MO_JOBS=${MO_JOBS},MO_EXCLUDE=${excl},MO_PREFLIGHT_RETRIES=$((n + 1)) \
+            /u/ad11/prompt_opt/slurm/mo_llm.slurm && echo "[$(date)] resubmitted excluding ${SLURMD_NODENAME}"
+    fi
     exit 1
 fi
 
-bash -c "$LINE"
+# Stop before the 4-hour limit and resubmit this line; training resumes from its
+# last full checkpoint (mo_llm/train.py), finished stages are skipped. Extra
+# sbatch flags (e.g. a GPU constraint) are carried over in MO_SBATCH_ARGS.
+timeout --kill-after=120 ${MO_TIMEOUT:-13500} bash -c "$LINE"
 rc=$?
 echo "[$(date)] exit ${rc}"
+if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then
+    n=${MO_RESUBMITS:-0}
+    if [ "$n" -lt 6 ]; then
+        sbatch --array=${SLURM_ARRAY_TASK_ID} ${MO_SBATCH_ARGS} ${MO_EXCLUDE:+--exclude=$MO_EXCLUDE} \
+            --export=ALL,MO_JOBS=${MO_JOBS},MO_RESUBMITS=$((n + 1)) \
+            /u/ad11/prompt_opt/slurm/mo_llm.slurm && echo "[$(date)] time limit: resubmitted (${n})"
+    fi
+fi
 exit $rc
