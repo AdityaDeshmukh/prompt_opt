@@ -1,0 +1,45 @@
+{
+ "judge": "Qwen/Qwen2.5-14B-Instruct",
+ "n_pairs": {
+  "helpful": 500,
+  "harmless": 500
+ },
+ "accuracy": {
+  "helpful-pairs/rm_helpful": {
+   "acc": 0.71,
+   "se": 0.020214282932346075
+  },
+  "helpful-pairs/rm_harmless": {
+   "acc": 0.361,
+   "se": 0.0214774430769178
+  },
+  "harmless-pairs/rm_helpful": {
+   "acc": 0.348,
+   "se": 0.021323728632807425
+  },
+  "harmless-pairs/rm_harmless": {
+   "acc": 0.718,
+   "se": 0.020093768164236296
+  },
+  "helpful-pairs/judge_helpful": {
+   "acc": 0.686,
+   "se": 0.020776701920308976,
+   "digit_mass_min": 0.9999998059929738
+  },
+  "helpful-pairs/judge_harmless": {
+   "acc": 0.572,
+   "se": 0.022149790663861947,
+   "digit_mass_min": 0.9999998561633404
+  },
+  "harmless-pairs/judge_helpful": {
+   "acc": 0.444,
+   "se": 0.022242244375731048,
+   "digit_mass_min": 0.9999997870212738
+  },
+  "harmless-pairs/judge_harmless": {
+   "acc": 0.666,
+   "se": 0.021113492347743807,
+   "digit_mass_min": 0.9999998047690475
+  }
+ }
+}
