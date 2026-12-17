@@ -1,0 +1,10 @@
+{
+ "dev_acc": 0.907725321888412,
+ "test_acc": 0.923604757548033,
+ "n_train": 27004,
+ "base": "google-bert/bert-base-cased",
+ "labels": [
+  "modern",
+  "shakespeare"
+ ]
+}

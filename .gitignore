@@ -13,7 +13,10 @@ multirun/
 
 # data & model caches
 data/
-style_classifiers/
+# style classifiers: only the two the experiments use are tracked (Git LFS)
+style_classifiers/*
+!style_classifiers/yelp-bert-base-uncased-train/
+!style_classifiers/shakespeare-xu-bert-base-cased/
 __pycache__/
 *.pyc
 .cache/

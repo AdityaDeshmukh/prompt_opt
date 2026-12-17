@@ -1,0 +1,2 @@
+style_classifiers/**/*.bin filter=lfs diff=lfs merge=lfs -text
+style_classifiers/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
