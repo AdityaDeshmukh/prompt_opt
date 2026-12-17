@@ -119,7 +119,15 @@ class ScoreLossModule(BaseScoreModule):
         #                    as in verl / DAPO); grpo_clip_high = DAPO clip-higher
         #   grpo_scale_rewards  false = Dr. GRPO (no std normalization)
         self.grpo_kl: str = str(config.get('grpo_kl', 'k3'))
-        self.grpo_logp_topk: int = int(config.get('grpo_logp_topk', 0) or 0)
+        # grpo_logp_topk default (null) = the sampler's top_k, so GRPO's log-probs
+        # are those of the distribution tokens were actually sampled from. 0 is
+        # the ORIGINAL GRPO of the v3-v6 campaigns: full-softmax log-probs under
+        # top-k sampling, which is inconsistent (README, "Known issue"); it is kept
+        # only to reproduce those runs and must now be requested explicitly.
+        _logp_topk = config.get('grpo_logp_topk', None)
+        if _logp_topk is None:
+            _logp_topk = (config.get('top_k', 0) or 0) if self.algo == 'grpo' else 0
+        self.grpo_logp_topk: int = int(_logp_topk)
         self.grpo_updates: int = int(config.get('grpo_updates', 1))
         self.grpo_clip_high: float = float(config.get('grpo_clip_high', 0.2))
         self.grpo_scale_rewards: bool = bool(config.get('grpo_scale_rewards', True))
@@ -134,6 +142,11 @@ class ScoreLossModule(BaseScoreModule):
         # extra (non-first) gradient steps the trainer takes on the cached rollout
         self.extra_updates: int = self.grpo_updates - 1 if self.algo == 'grpo' else 0
         self._rollout: Optional[Dict[str, Any]] = None
+        if self.algo == 'grpo' and not self.grpo_logp_topk and config.top_k not in (None, 0):
+            print(f"WARNING: GRPO with full-softmax log-probs but top_k={config.top_k} "
+                  f"sampling: the original, MISMATCHED GRPO, kept only to reproduce "
+                  f"the v3-v6 runs. For a correct baseline use arm gs_trl200 or "
+                  f"leave grpo_logp_topk unset (README, 'Known issue').")
         if self.algo == 'grpo':
             print(f"NOTE: grpo options kl={self.grpo_kl} logp_topk={self.grpo_logp_topk} "
                   f"updates={self.grpo_updates} clip_high={self.grpo_clip_high} "

@@ -7,6 +7,10 @@
 #   rrebel_l1_std / rrebel_huber_std   no extra args
 #   grpo_ent      KL 0.04 to the (uniform) initial policy + entropy 0.01
 #   grpo_baseref  KL 0.04 to the pretrained distilgpt2
+# Both paper GRPO arms have the SAMPLER MISMATCH (top-200 sampling, full-softmax
+# log-probs; README "Known issue"). They pin grpo_logp_topk=0 only so the v3-v6
+# runs stay reproducible. Do NOT use them as the GRPO baseline in new
+# experiments: use gs_trl200 (best GRPO in the 2026-12 Yelp screen).
 # GRPO screen arms (2026-12-02, after the GRPO audit; Yelp, expectation floor).
 # All but the last two sample from the FULL policy (top_k=0, TRL's default), so
 # log-probs, KL and entropy are consistent with the sampler:
@@ -23,8 +27,8 @@ arm_args() {
     local base="grpo_ref_sync_steps=0"
     case "$1" in
         rrebel_l1_std|rrebel_huber_std|rrebel_l2|rrebel_l1_ent) echo "$1" ;;
-        grpo_ent)     echo "grpo grpo_beta=0.04 $base grpo_ent_coef=0.01" ;;
-        grpo_baseref) echo "grpo grpo_beta=0.04 $base grpo_ent_coef=0.0 grpo_ref_mode=base_lm" ;;
+        grpo_ent)     echo "grpo grpo_logp_topk=0 grpo_beta=0.04 $base grpo_ent_coef=0.01" ;;
+        grpo_baseref) echo "grpo grpo_logp_topk=0 grpo_beta=0.04 $base grpo_ent_coef=0.0 grpo_ref_mode=base_lm" ;;
         gs_trl)       echo "grpo top_k=0 grpo_beta=0.0 grpo_ent_coef=0.0" ;;
         gs_dsm)       echo "grpo top_k=0 grpo_beta=0.04 $base grpo_ref_mode=base_lm" ;;
         gs_klfull)    echo "grpo top_k=0 grpo_beta=0.04 $base grpo_ref_mode=base_lm grpo_kl=full" ;;
