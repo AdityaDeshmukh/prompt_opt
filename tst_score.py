@@ -4,8 +4,19 @@ from typing import List, Tuple, Union, Dict, Any, Optional
 from transformers import AutoTokenizer
 from collections import defaultdict
 from tst_modules import PromptedGenerator, TextStyleTransferObjectives
+from tst_modules.summarization import SummarizationObjectives
 from omegaconf import DictConfig
 from scores import BaseScore
+
+
+def resolve_task_instruction(config) -> Optional[str]:
+    """E2: `task_instruction` is either a key of `task_instruction_presets`
+    (tst_config.yaml) or the literal instruction text. null when unused."""
+    name = config.get('task_instruction', None)
+    if name is None:
+        return None
+    presets = config.get('task_instruction_presets', None) or {}
+    return presets[name] if name in presets else str(name)
 
 
 class PromptedTextStyleTransferScore(BaseScore):
@@ -18,6 +29,11 @@ class PromptedTextStyleTransferScore(BaseScore):
         score_device = torch.device(config.device_scorer if torch.cuda.is_available() else 'cpu')  # TODO
         task_lm = config.task_lm
         style_classifier = config.style_classifier
+        # E4: task_type=summarization swaps (content, style) for (quality,
+        # brevity); default 'tst' leaves every path below as it was
+        self.task_type = config.get('task_type', 'tst')
+        assert self.task_type in ('tst', 'summarization'), self.task_type
+        summ = self.task_type == 'summarization'
         # Loading generator model
         print('Task LM:', task_lm)
         self.tokenizer = AutoTokenizer.from_pretrained(config.policy_lm)
@@ -30,22 +46,34 @@ class PromptedTextStyleTransferScore(BaseScore):
             backend=config.get('task_lm_backend', 'hf'),
             vllm_gpu_memory_utilization=config.get(
                 'vllm_gpu_memory_utilization', 0.35),
-            vllm_seed=config.get('vllm_seed', None))
+            vllm_seed=config.get('vllm_seed', None),
+            chat=config.get('task_lm_chat', False),
+            instruction=resolve_task_instruction(config),
+            sentence_cut=not summ,
+            max_new_tokens=(config.summ_max_new_tokens if summ else None))
         self.top_k = config.task_top_k
         self.top_p = 1.0
         self.num_samples = config.num_samples
         self.num_bootstraps = config.num_bootstraps
 
-        style_tokenizer = config.style_tokenizer
-        # Loading reward models
-        if style_tokenizer is None:
-            style_tokenizer = style_classifier
-        self.objectives = TextStyleTransferObjectives(
-            style_classifier,
-            style_tokenizer,
-            config.style_batch_size,
-            score_device,
-            scorer_dtype=config.get('scorer_dtype', 'float16'))
+        if summ:
+            self.objectives = SummarizationObjectives(
+                config.summ_l_max,
+                score_device,
+                batch_size=config.style_batch_size,
+                scorer_dtype=config.get('scorer_dtype', 'float16'),
+                quality_scale=config.get('summ_quality_scale', 1.0))
+        else:
+            style_tokenizer = config.style_tokenizer
+            # Loading reward models
+            if style_tokenizer is None:
+                style_tokenizer = style_classifier
+            self.objectives = TextStyleTransferObjectives(
+                style_classifier,
+                style_tokenizer,
+                config.style_batch_size,
+                score_device,
+                scorer_dtype=config.get('scorer_dtype', 'float16'))
 
         # Misc. training details
         self.num_repeats = config.num_repeats

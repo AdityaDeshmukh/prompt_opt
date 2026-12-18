@@ -1,0 +1,58 @@
+{
+ "hint": "",
+ "n_sources": 500,
+ "N": 50,
+ "task_lm": "openai-community/gpt2-xl",
+ "task_lm_chat": false,
+ "task_instruction": null,
+ "vllm_seed": 0,
+ "content": 20.678747177124023,
+ "style": 67.51991271972656,
+ "hv": {
+  "point": 13.962271690368652,
+  "lo": 13.375188088417053,
+  "hi": 14.539504742622375
+ },
+ "success_style50_content_tau": {
+  "0": 0.67432,
+  "5": 0.4746,
+  "10": 0.3766,
+  "15": 0.27164,
+  "20": 0.17896,
+  "25": 0.11092,
+  "30": 0.06848,
+  "35": 0.04324,
+  "40": 0.02748,
+  "45": 0.0182,
+  "50": 0.01284,
+  "55": 0.00888,
+  "60": 0.00672,
+  "65": 0.0042,
+  "70": 0.003,
+  "75": 0.00184,
+  "80": 0.00108,
+  "85": 0.00056,
+  "90": 0.00032,
+  "95": 0.0
+ },
+ "frac_empty": 0.01192,
+ "frac_exact_copy": 0.01868,
+ "seconds": {
+  "generation": 28.2,
+  "scoring": 20.2
+ },
+ "overrides": [
+  "dataset=paradetox",
+  "style_classifier_path=s-nlp/roberta_toxicity_classifier",
+  "style_tokenizer=null",
+  "style_target_label=neutral",
+  "lower_outputs=false",
+  "device=cuda:0",
+  "device_scorer=cuda:0",
+  "report_to_wandb=false",
+  "task_lm_backend=vllm",
+  "vllm_seed=0",
+  "random_seed=0",
+  "scorer_dtype=float32"
+ ]
+}

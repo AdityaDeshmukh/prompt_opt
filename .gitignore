@@ -50,3 +50,6 @@ theory_std/*.out
 theory_std/*.toc
 theory_std/*.log
 theory_std/*.pdf
+
+# personal NVwulf settings (template: slurm/nvwulf/env.example.sh)
+slurm/nvwulf/env.local.sh

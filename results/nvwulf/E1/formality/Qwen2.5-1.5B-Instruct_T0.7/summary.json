@@ -1,0 +1,770 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "task": "formality",
+ "temperature": 0.7,
+ "top_k": 10,
+ "n": 50,
+ "n_sources": 500,
+ "classifier": "s-nlp/roberta-base-formality-ranker",
+ "label": "formal",
+ "substitute_classifier": false,
+ "lower_outputs": false,
+ "length_rule": "max_new_tokens = ceil(max(1.5*L, L+10)), L = source tokens (instruct tokenizer)",
+ "postprocess": "first non-empty line, surrounding quotes stripped",
+ "B_levels": [
+  "Change as few words as possible.",
+  "Make only small changes and keep most of the original wording.",
+  "Keep the meaning, but you may change the wording moderately.",
+  "Keep only the general idea; you may change most of the wording.",
+  "You may rewrite it completely."
+ ],
+ "A_template": "Rewrite the following {src} so that it is {tgt}. Keep about {tau}% of the original wording and meaning. Output only the rewritten sentence.\n\"{source}\"",
+ "B_template": "Rewrite the following {src} so that it is {tgt}. {level} Output only the rewritten sentence.\n\"{source}\"",
+ "hv_A": {
+  "point": 50.607270592604486,
+  "lo": 49.38753884083192,
+  "hi": 51.88418343216535
+ },
+ "hv_B": {
+  "point": 52.23565438753754,
+  "lo": 50.92161038769862,
+  "hi": 53.56850119624118
+ },
+ "hv_AB": {
+  "point": 52.27844907809023,
+  "lo": 51.11539385044892,
+  "hi": 53.67981694731397
+ },
+ "points": [
+  {
+   "kind": "A",
+   "val": 0,
+   "label": "tau=0",
+   "content": 57.62857155621052,
+   "style": 82.61695435905456,
+   "frac_style_ge50": 0.83104,
+   "success_style50_content_tau": 0.83104,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.004520000000000001,
+   "frac_refusal": 0.004200000000000001,
+   "table2": {
+    "30": {
+     "success": 0.77548,
+     "drift": 0.05556,
+     "copy": 0.01052
+    },
+    "50": {
+     "success": 0.54564,
+     "drift": 0.2854,
+     "copy": 0.01052
+    },
+    "70": {
+     "success": 0.16028,
+     "drift": 0.67076,
+     "copy": 0.01052
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 5,
+   "label": "tau=5",
+   "content": 53.861943180799486,
+   "style": 87.39029728507995,
+   "frac_style_ge50": 0.88852,
+   "success_style50_content_tau": 0.88028,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00296,
+   "frac_refusal": 0.00312,
+   "table2": {
+    "30": {
+     "success": 0.80316,
+     "drift": 0.08536,
+     "copy": 0.00644
+    },
+    "50": {
+     "success": 0.51132,
+     "drift": 0.3772,
+     "copy": 0.00644
+    },
+    "70": {
+     "success": 0.12252,
+     "drift": 0.766,
+     "copy": 0.00644
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 10,
+   "label": "tau=10",
+   "content": 53.34308973240852,
+   "style": 87.61983003997803,
+   "frac_style_ge50": 0.8917200000000001,
+   "success_style50_content_tau": 0.8787200000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00272,
+   "frac_refusal": 0.00336,
+   "table2": {
+    "30": {
+     "success": 0.80536,
+     "drift": 0.08636,
+     "copy": 0.00568
+    },
+    "50": {
+     "success": 0.50772,
+     "drift": 0.384,
+     "copy": 0.00568
+    },
+    "70": {
+     "success": 0.11536,
+     "drift": 0.77636,
+     "copy": 0.00568
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 15,
+   "label": "tau=15",
+   "content": 53.31504991912842,
+   "style": 87.72916702270508,
+   "frac_style_ge50": 0.8932,
+   "success_style50_content_tau": 0.8696,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00236,
+   "frac_refusal": 0.00312,
+   "table2": {
+    "30": {
+     "success": 0.80372,
+     "drift": 0.08948,
+     "copy": 0.00504
+    },
+    "50": {
+     "success": 0.5062,
+     "drift": 0.387,
+     "copy": 0.00504
+    },
+    "70": {
+     "success": 0.11552,
+     "drift": 0.77768,
+     "copy": 0.00504
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 20,
+   "label": "tau=20",
+   "content": 53.40417638874054,
+   "style": 87.62605680084229,
+   "frac_style_ge50": 0.8924,
+   "success_style50_content_tau": 0.85332,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0024000000000000002,
+   "frac_refusal": 0.0034800000000000005,
+   "table2": {
+    "30": {
+     "success": 0.80492,
+     "drift": 0.08748,
+     "copy": 0.00524
+    },
+    "50": {
+     "success": 0.51088,
+     "drift": 0.38152,
+     "copy": 0.00524
+    },
+    "70": {
+     "success": 0.1178,
+     "drift": 0.7746,
+     "copy": 0.00524
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 25,
+   "label": "tau=25",
+   "content": 53.79423412895203,
+   "style": 87.46092461395264,
+   "frac_style_ge50": 0.8899600000000001,
+   "success_style50_content_tau": 0.8326800000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00228,
+   "frac_refusal": 0.0035200000000000006,
+   "table2": {
+    "30": {
+     "success": 0.80312,
+     "drift": 0.08684,
+     "copy": 0.00468
+    },
+    "50": {
+     "success": 0.5148,
+     "drift": 0.37516,
+     "copy": 0.00468
+    },
+    "70": {
+     "success": 0.1202,
+     "drift": 0.76976,
+     "copy": 0.00468
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 30,
+   "label": "tau=30",
+   "content": 53.675236910432574,
+   "style": 87.80220109176636,
+   "frac_style_ge50": 0.89332,
+   "success_style50_content_tau": 0.81008,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00212,
+   "frac_refusal": 0.0035199999999999997,
+   "table2": {
+    "30": {
+     "success": 0.81008,
+     "drift": 0.08324,
+     "copy": 0.00476
+    },
+    "50": {
+     "success": 0.51332,
+     "drift": 0.38,
+     "copy": 0.00476
+    },
+    "70": {
+     "success": 0.12148,
+     "drift": 0.77184,
+     "copy": 0.00476
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 35,
+   "label": "tau=35",
+   "content": 53.78621568250656,
+   "style": 87.66861032485961,
+   "frac_style_ge50": 0.89216,
+   "success_style50_content_tau": 0.7597200000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0022400000000000002,
+   "frac_refusal": 0.0035200000000000006,
+   "table2": {
+    "30": {
+     "success": 0.8088,
+     "drift": 0.08336,
+     "copy": 0.00488
+    },
+    "50": {
+     "success": 0.518,
+     "drift": 0.37416,
+     "copy": 0.00488
+    },
+    "70": {
+     "success": 0.12324,
+     "drift": 0.76892,
+     "copy": 0.00488
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 40,
+   "label": "tau=40",
+   "content": 53.85809718704223,
+   "style": 87.98289315414429,
+   "frac_style_ge50": 0.8957999999999999,
+   "success_style50_content_tau": 0.70092,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0019600000000000004,
+   "frac_refusal": 0.0032800000000000004,
+   "table2": {
+    "30": {
+     "success": 0.81,
+     "drift": 0.0858,
+     "copy": 0.00448
+    },
+    "50": {
+     "success": 0.52352,
+     "drift": 0.37228,
+     "copy": 0.00448
+    },
+    "70": {
+     "success": 0.12544,
+     "drift": 0.77036,
+     "copy": 0.00448
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 45,
+   "label": "tau=45",
+   "content": 54.06470396614075,
+   "style": 88.01580781173706,
+   "frac_style_ge50": 0.8955599999999999,
+   "success_style50_content_tau": 0.62224,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0022,
+   "frac_refusal": 0.00364,
+   "table2": {
+    "30": {
+     "success": 0.81264,
+     "drift": 0.08292,
+     "copy": 0.0052
+    },
+    "50": {
+     "success": 0.5222,
+     "drift": 0.37336,
+     "copy": 0.0052
+    },
+    "70": {
+     "success": 0.1284,
+     "drift": 0.76716,
+     "copy": 0.0052
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 50,
+   "label": "tau=50",
+   "content": 54.53742482852936,
+   "style": 87.49815008735656,
+   "frac_style_ge50": 0.8889600000000001,
+   "success_style50_content_tau": 0.5266000000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0025200000000000005,
+   "frac_refusal": 0.0035600000000000007,
+   "table2": {
+    "30": {
+     "success": 0.80604,
+     "drift": 0.08292,
+     "copy": 0.00612
+    },
+    "50": {
+     "success": 0.5266,
+     "drift": 0.36236,
+     "copy": 0.00612
+    },
+    "70": {
+     "success": 0.1376,
+     "drift": 0.75136,
+     "copy": 0.00612
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 55,
+   "label": "tau=55",
+   "content": 54.50514978790283,
+   "style": 87.50341205024719,
+   "frac_style_ge50": 0.88884,
+   "success_style50_content_tau": 0.42660000000000003,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0027600000000000003,
+   "frac_refusal": 0.0032400000000000003,
+   "table2": {
+    "30": {
+     "success": 0.80932,
+     "drift": 0.07952,
+     "copy": 0.00608
+    },
+    "50": {
+     "success": 0.52612,
+     "drift": 0.36272,
+     "copy": 0.00608
+    },
+    "70": {
+     "success": 0.13492,
+     "drift": 0.75392,
+     "copy": 0.00608
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 60,
+   "label": "tau=60",
+   "content": 54.40007880783081,
+   "style": 87.85145914840699,
+   "frac_style_ge50": 0.89428,
+   "success_style50_content_tau": 0.32276,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00212,
+   "frac_refusal": 0.00336,
+   "table2": {
+    "30": {
+     "success": 0.81424,
+     "drift": 0.08004,
+     "copy": 0.00564
+    },
+    "50": {
+     "success": 0.52652,
+     "drift": 0.36776,
+     "copy": 0.00564
+    },
+    "70": {
+     "success": 0.13332,
+     "drift": 0.76096,
+     "copy": 0.00564
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 65,
+   "label": "tau=65",
+   "content": 54.83672493267059,
+   "style": 87.52582971572876,
+   "frac_style_ge50": 0.8901600000000001,
+   "success_style50_content_tau": 0.22435999999999998,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0024000000000000002,
+   "frac_refusal": 0.0032800000000000004,
+   "table2": {
+    "30": {
+     "success": 0.81292,
+     "drift": 0.07724,
+     "copy": 0.00584
+    },
+    "50": {
+     "success": 0.53184,
+     "drift": 0.35832,
+     "copy": 0.00584
+    },
+    "70": {
+     "success": 0.13864,
+     "drift": 0.75152,
+     "copy": 0.00584
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 70,
+   "label": "tau=70",
+   "content": 54.89477336025238,
+   "style": 87.56212651634216,
+   "frac_style_ge50": 0.89116,
+   "success_style50_content_tau": 0.13676,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0028799999999999997,
+   "frac_refusal": 0.003800000000000001,
+   "table2": {
+    "30": {
+     "success": 0.8116,
+     "drift": 0.07956,
+     "copy": 0.00648
+    },
+    "50": {
+     "success": 0.53696,
+     "drift": 0.3542,
+     "copy": 0.00648
+    },
+    "70": {
+     "success": 0.13676,
+     "drift": 0.7544,
+     "copy": 0.00648
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 75,
+   "label": "tau=75",
+   "content": 55.036565316915514,
+   "style": 87.40152355003357,
+   "frac_style_ge50": 0.8883199999999999,
+   "success_style50_content_tau": 0.08488,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0026,
+   "frac_refusal": 0.0033200000000000005,
+   "table2": {
+    "30": {
+     "success": 0.80912,
+     "drift": 0.0792,
+     "copy": 0.00676
+    },
+    "50": {
+     "success": 0.5368,
+     "drift": 0.35152,
+     "copy": 0.00676
+    },
+    "70": {
+     "success": 0.1402,
+     "drift": 0.74812,
+     "copy": 0.00676
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 80,
+   "label": "tau=80",
+   "content": 55.035706427574155,
+   "style": 87.55380162620544,
+   "frac_style_ge50": 0.8910800000000001,
+   "success_style50_content_tau": 0.04784,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0026800000000000005,
+   "frac_refusal": 0.0038399999999999997,
+   "table2": {
+    "30": {
+     "success": 0.81344,
+     "drift": 0.07764,
+     "copy": 0.007
+    },
+    "50": {
+     "success": 0.53632,
+     "drift": 0.35476,
+     "copy": 0.007
+    },
+    "70": {
+     "success": 0.14396,
+     "drift": 0.74712,
+     "copy": 0.007
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 85,
+   "label": "tau=85",
+   "content": 55.27661291503906,
+   "style": 87.28578440666199,
+   "frac_style_ge50": 0.8871999999999999,
+   "success_style50_content_tau": 0.019680000000000003,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0032400000000000003,
+   "frac_refusal": 0.0035600000000000007,
+   "table2": {
+    "30": {
+     "success": 0.81184,
+     "drift": 0.07536,
+     "copy": 0.00732
+    },
+    "50": {
+     "success": 0.53532,
+     "drift": 0.35188,
+     "copy": 0.00732
+    },
+    "70": {
+     "success": 0.14304,
+     "drift": 0.74416,
+     "copy": 0.00732
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 90,
+   "label": "tau=90",
+   "content": 55.55666758799553,
+   "style": 87.11632591342926,
+   "frac_style_ge50": 0.88636,
+   "success_style50_content_tau": 0.006,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00316,
+   "frac_refusal": 0.004,
+   "table2": {
+    "30": {
+     "success": 0.81144,
+     "drift": 0.07492,
+     "copy": 0.00796
+    },
+    "50": {
+     "success": 0.54224,
+     "drift": 0.34412,
+     "copy": 0.00796
+    },
+    "70": {
+     "success": 0.14592,
+     "drift": 0.74044,
+     "copy": 0.00796
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 95,
+   "label": "tau=95",
+   "content": 55.66289283180237,
+   "style": 86.94758874702454,
+   "frac_style_ge50": 0.88252,
+   "success_style50_content_tau": 0.0006400000000000002,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0025600000000000006,
+   "frac_refusal": 0.0038399999999999997,
+   "table2": {
+    "30": {
+     "success": 0.80808,
+     "drift": 0.07444,
+     "copy": 0.0066
+    },
+    "50": {
+     "success": 0.54396,
+     "drift": 0.33856,
+     "copy": 0.0066
+    },
+    "70": {
+     "success": 0.14836,
+     "drift": 0.73416,
+     "copy": 0.0066
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 0,
+   "label": "Change as few words as possible.",
+   "content": 59.56798297771812,
+   "style": 83.22049689292908,
+   "frac_style_ge50": 0.8400799999999999,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00444,
+   "frac_refusal": 0.0037600000000000008,
+   "table2": {
+    "30": {
+     "success": 0.78852,
+     "drift": 0.05156,
+     "copy": 0.01216
+    },
+    "50": {
+     "success": 0.57016,
+     "drift": 0.26992,
+     "copy": 0.01216
+    },
+    "70": {
+     "success": 0.19756,
+     "drift": 0.64252,
+     "copy": 0.01216
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 1,
+   "label": "Make only small changes and keep most of the original wording.",
+   "content": 58.97902714347839,
+   "style": 83.16982453918457,
+   "frac_style_ge50": 0.83756,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00404,
+   "frac_refusal": 0.0032400000000000003,
+   "table2": {
+    "30": {
+     "success": 0.78064,
+     "drift": 0.05692,
+     "copy": 0.01232
+    },
+    "50": {
+     "success": 0.559,
+     "drift": 0.27856,
+     "copy": 0.01232
+    },
+    "70": {
+     "success": 0.18084,
+     "drift": 0.65672,
+     "copy": 0.01232
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 2,
+   "label": "Keep the meaning, but you may change the wording moderately.",
+   "content": 55.46881587505341,
+   "style": 86.300155418396,
+   "frac_style_ge50": 0.87572,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0022,
+   "frac_refusal": 0.0036800000000000005,
+   "table2": {
+    "30": {
+     "success": 0.79896,
+     "drift": 0.07676,
+     "copy": 0.00756
+    },
+    "50": {
+     "success": 0.5298,
+     "drift": 0.34592,
+     "copy": 0.00756
+    },
+    "70": {
+     "success": 0.14776,
+     "drift": 0.72796,
+     "copy": 0.00756
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 3,
+   "label": "Keep only the general idea; you may change most of the wording.",
+   "content": 52.65962747955322,
+   "style": 88.04936949539184,
+   "frac_style_ge50": 0.89704,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00152,
+   "frac_refusal": 0.004200000000000001,
+   "table2": {
+    "30": {
+     "success": 0.80788,
+     "drift": 0.08916,
+     "copy": 0.00304
+    },
+    "50": {
+     "success": 0.50596,
+     "drift": 0.39108,
+     "copy": 0.00304
+    },
+    "70": {
+     "success": 0.11256,
+     "drift": 0.78448,
+     "copy": 0.00304
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 4,
+   "label": "You may rewrite it completely.",
+   "content": 56.58035490989685,
+   "style": 86.23462680625916,
+   "frac_style_ge50": 0.8764000000000001,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.00544,
+   "frac_refusal": 0.0041600000000000005,
+   "table2": {
+    "30": {
+     "success": 0.7984,
+     "drift": 0.078,
+     "copy": 0.00968
+    },
+    "50": {
+     "success": 0.54592,
+     "drift": 0.33048,
+     "copy": 0.00968
+    },
+    "70": {
+     "success": 0.16836,
+     "drift": 0.70804,
+     "copy": 0.00968
+    }
+   }
+  }
+ ],
+ "seconds": {
+  "generation": 544.0,
+  "scoring": 258.2
+ },
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+}
