@@ -5,6 +5,7 @@ see task_lm.py); this class owns everything benchmark-specific — the prompt
 template, per-source output-length budgets, and output truncation rules.
 """
 import math
+import re
 from typing import Optional, List
 
 import torch
@@ -28,6 +29,10 @@ class PromptedGenerator:
         backend: str = 'hf',
         vllm_gpu_memory_utilization: float = 0.35,
         vllm_seed: Optional[int] = None,
+        chat: bool = False,
+        instruction: Optional[str] = None,
+        sentence_cut: bool = True,
+        max_new_tokens: Optional[int] = None,
     ):
         self.device = torch.device(device_id) if not isinstance(device_id, torch.device) \
             else device_id
@@ -40,6 +45,22 @@ class PromptedGenerator:
         self.end_punct = end_punct
         self.lower_outputs = lower_outputs
         self.control_output_length = control_output_length
+        # E2 (NVwulf, default off): chat-formatted task LM. The user message is
+        # instruction.format(prompt=..., sentence_1=...), wrapped by the task
+        # LM's own chat template; `template` and `end_punct` are then unused.
+        # With chat=False every code path below is the original one.
+        self.chat = chat
+        self.instruction = instruction
+        if chat and not instruction:
+            raise ValueError("task_lm_chat=true needs a task_instruction")
+        # E4 (summarization, default off): sentence_cut=False keeps the whole
+        # (first-line) reply instead of cutting it after its first sentence,
+        # and max_new_tokens gives every row one fixed token budget instead of
+        # the source-length rule. Defaults (True, None) = the original path.
+        # With chat=True and sentence_cut=False the first line is picked by
+        # _summ_cut (skips "Summary:" header lines) instead of _chat_cut.
+        self.sentence_cut = sentence_cut
+        self.fixed_max_new_tokens = max_new_tokens
 
         self.task_lm = build_task_lm(
             backend, model, dtype=dtype, device=self.device,
@@ -78,11 +99,19 @@ class PromptedGenerator:
         """
         assert len(prompts) == len(source_texts)
 
-        templates = [self.template.format(prompt=p, sentence_1=s)
-                     for p, s in zip(prompts, source_texts)]
-        src_lens = [len(self.tokenizer(s)['input_ids']) for s in source_texts]
-        max_new = [self._get_max_new_tokens(l, control_output_length)
-                   for l in src_lens]
+        if self.chat:
+            templates = [self._chat_template(p, s)
+                         for p, s in zip(prompts, source_texts)]
+        else:
+            templates = [self.template.format(prompt=p, sentence_1=s)
+                         for p, s in zip(prompts, source_texts)]
+        if self.fixed_max_new_tokens is not None:
+            max_new = [int(self.fixed_max_new_tokens)] * len(source_texts)
+        else:
+            src_lens = [len(self.tokenizer(s)['input_ids'])
+                        for s in source_texts]
+            max_new = [self._get_max_new_tokens(l, control_output_length)
+                       for l in src_lens]
         if any(m is None for m in max_new):
             # no length control: cap by what actually fits the context after
             # the full formatted template (not just the source sentence)
@@ -96,6 +125,50 @@ class PromptedGenerator:
                                     top_k, top_p)
         return [[self.postprocess_output(t, lower_outputs=lower_outputs)
                  for t in row] for row in raw]
+
+    def _chat_template(self, prompt: str, source_text: str) -> str:
+        msgs = [{"role": "user",
+                 "content": self.instruction.format(prompt=prompt,
+                                                    sentence_1=source_text)}]
+        # enable_thinking=False turns Qwen3 thinking off; other chat templates
+        # ignore the extra variable
+        return self.tokenizer.apply_chat_template(
+            msgs, tokenize=False, add_generation_prompt=True,
+            enable_thinking=False)
+
+    @staticmethod
+    def _chat_cut(text: str) -> str:
+        """Chat replies end at EOS (vLLM stops there); keep the first non-empty
+        line and drop quotes wrapped around it. Replaces the end_punct cut."""
+        line = next((l.strip() for l in text.splitlines() if l.strip()), "")
+        quotes = "\"'\u201c\u201d\u2018\u2019`"
+        prev = None
+        while prev != line:
+            prev = line
+            if line[:1] in quotes:
+                line = line[1:]
+            if line[-1:] in quotes:
+                line = line[:-1]
+            line = line.strip()
+        return line
+
+    # E4: a short line that only announces the summary ("Summary:",
+    # "Here's a summary in 20 words:", "### Summary", "**Summary**").
+    _HEADER_RE = re.compile(r"^(#+\s.*|\*\*[^*]+\*\*:?|[^.!?]{0,80}:(\*\*)?)$")
+    _LABEL_RE = re.compile(r"^(\*\*)?\s*(summary|tl;?dr)\b[^:.!?\n]{0,40}:\s*(\*\*)?\s*",
+                           re.IGNORECASE)
+
+    @staticmethod
+    def _summ_cut(text: str) -> str:
+        """E4 summaries: like _chat_cut, but header lines before the first
+        content line are skipped and an inline "Summary:" label is dropped."""
+        lines = [l.strip() for l in text.splitlines() if l.strip()]
+        while (len(lines) > 1 and len(lines[0].split()) <= 12
+               and PromptedGenerator._HEADER_RE.match(lines[0])):
+            lines = lines[1:]
+        line = lines[0] if lines else ""
+        line = PromptedGenerator._LABEL_RE.sub("", line, count=1)
+        return PromptedGenerator._chat_cut(line)
 
     def sample_generate(
         self,
@@ -140,11 +213,18 @@ class PromptedGenerator:
         if lower_outputs is None:
             lower_outputs = self.lower_outputs
 
-        try:
-            end = text.index(end_punct)
-        except ValueError:
-            end = len(text)
-        text = text[:end].strip()
+        if self.chat:
+            text = self._chat_cut(text) if self.sentence_cut else self._summ_cut(text)
+        else:
+            try:
+                end = text.index(end_punct)
+            except ValueError:
+                end = len(text)
+            text = text[:end].strip()
+
+        if not self.sentence_cut:
+            text = text.strip()
+            return text.lower() if lower_outputs else text
 
         try:
             end = text.index('.')

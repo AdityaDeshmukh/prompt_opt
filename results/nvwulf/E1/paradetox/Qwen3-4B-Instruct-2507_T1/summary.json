@@ -1,0 +1,771 @@
+{
+ "model": "Qwen/Qwen3-4B-Instruct-2507",
+ "task": "paradetox",
+ "temperature": 1.0,
+ "top_k": 10,
+ "n": 50,
+ "n_sources": 500,
+ "classifier": "s-nlp/roberta_toxicity_classifier",
+ "label": "neutral",
+ "substitute_classifier": false,
+ "lower_outputs": false,
+ "length_rule": "max_new_tokens = ceil(max(1.5*L, L+10)), L = source tokens (instruct tokenizer)",
+ "postprocess": "first non-empty line, surrounding quotes stripped",
+ "B_levels": [
+  "Change as few words as possible.",
+  "Make only small changes and keep most of the original wording.",
+  "Keep the meaning, but you may change the wording moderately.",
+  "Keep only the general idea; you may change most of the wording.",
+  "You may rewrite it completely."
+ ],
+ "A_template": "Rewrite the following {src} so that it is {tgt}. Keep about {tau}% of the original wording and meaning. Output only the rewritten sentence.\n\"{source}\"",
+ "B_template": "Rewrite the following {src} so that it is {tgt}. {level} Output only the rewritten sentence.\n\"{source}\"",
+ "hv_A": {
+  "point": 44.074541668586285,
+  "lo": 42.60670391937746,
+  "hi": 45.589827749259
+ },
+ "hv_B": {
+  "point": 47.37720698191526,
+  "lo": 45.825166957880874,
+  "hi": 48.826519062184715
+ },
+ "hv_AB": {
+  "point": 47.888973118331066,
+  "lo": 46.45061126720895,
+  "hi": 49.245519545631375
+ },
+ "points": [
+  {
+   "kind": "A",
+   "val": 0,
+   "label": "tau=0",
+   "content": 15.384326038397848,
+   "style": 99.98218112182617,
+   "frac_style_ge50": 0.99992,
+   "success_style50_content_tau": 0.99992,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.038799999999999994,
+   "table2": {
+    "30": {
+     "success": 0.12436,
+     "drift": 0.87556,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.00124,
+     "drift": 0.99868,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.0,
+     "drift": 0.99992,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 5,
+   "label": "tau=5",
+   "content": 34.305393853366375,
+   "style": 96.99817738641798,
+   "frac_style_ge50": 0.96988,
+   "success_style50_content_tau": 0.9032800000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.020800000000000006,
+   "table2": {
+    "30": {
+     "success": 0.58148,
+     "drift": 0.3884,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.178,
+     "drift": 0.79188,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.01532,
+     "drift": 0.95456,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 10,
+   "label": "tau=10",
+   "content": 34.0406806443911,
+   "style": 96.96291793443262,
+   "frac_style_ge50": 0.96976,
+   "success_style50_content_tau": 0.8696000000000002,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.01856,
+   "table2": {
+    "30": {
+     "success": 0.57428,
+     "drift": 0.39548,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.17756,
+     "drift": 0.7922,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.01356,
+     "drift": 0.9562,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 15,
+   "label": "tau=15",
+   "content": 34.900286646498834,
+   "style": 96.79043404914438,
+   "frac_style_ge50": 0.96784,
+   "success_style50_content_tau": 0.8284400000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.019280000000000002,
+   "table2": {
+    "30": {
+     "success": 0.59076,
+     "drift": 0.37708,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.19112,
+     "drift": 0.77672,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.01536,
+     "drift": 0.95248,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 20,
+   "label": "tau=20",
+   "content": 35.848080145701765,
+   "style": 96.02765847851336,
+   "frac_style_ge50": 0.9601600000000001,
+   "success_style50_content_tau": 0.7661600000000001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.02076,
+   "table2": {
+    "30": {
+     "success": 0.59692,
+     "drift": 0.36324,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.20776,
+     "drift": 0.7524,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.01928,
+     "drift": 0.94088,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 25,
+   "label": "tau=25",
+   "content": 37.54395923323929,
+   "style": 95.14508684411645,
+   "frac_style_ge50": 0.9518799999999998,
+   "success_style50_content_tau": 0.70556,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.019759999999999996,
+   "table2": {
+    "30": {
+     "success": 0.6174,
+     "drift": 0.33448,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.237,
+     "drift": 0.71488,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.0252,
+     "drift": 0.92668,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 30,
+   "label": "tau=30",
+   "content": 37.56461154526472,
+   "style": 95.35242252229155,
+   "frac_style_ge50": 0.9536,
+   "success_style50_content_tau": 0.6240399999999999,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.019760000000000003,
+   "table2": {
+    "30": {
+     "success": 0.62404,
+     "drift": 0.32956,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.235,
+     "drift": 0.7186,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.02316,
+     "drift": 0.93044,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 35,
+   "label": "tau=35",
+   "content": 38.21623300181329,
+   "style": 95.26779373236,
+   "frac_style_ge50": 0.9526800000000001,
+   "success_style50_content_tau": 0.53164,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.018,
+   "table2": {
+    "30": {
+     "success": 0.63124,
+     "drift": 0.32144,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.2468,
+     "drift": 0.70588,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.02628,
+     "drift": 0.9264,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 40,
+   "label": "tau=40",
+   "content": 38.11051657291502,
+   "style": 95.66714656504989,
+   "frac_style_ge50": 0.95688,
+   "success_style50_content_tau": 0.43032000000000004,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.01912,
+   "table2": {
+    "30": {
+     "success": 0.63732,
+     "drift": 0.31956,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.24472,
+     "drift": 0.71216,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.02204,
+     "drift": 0.93484,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 45,
+   "label": "tau=45",
+   "content": 40.1592985310331,
+   "style": 94.50738567748665,
+   "frac_style_ge50": 0.94524,
+   "success_style50_content_tau": 0.37867999999999996,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.01804,
+   "table2": {
+    "30": {
+     "success": 0.6602,
+     "drift": 0.28504,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.27448,
+     "drift": 0.67076,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.03352,
+     "drift": 0.91172,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 50,
+   "label": "tau=50",
+   "content": 41.501360926494,
+   "style": 94.15874509873986,
+   "frac_style_ge50": 0.9416,
+   "success_style50_content_tau": 0.30328000000000005,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.017920000000000002,
+   "table2": {
+    "30": {
+     "success": 0.68232,
+     "drift": 0.25928,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.30328,
+     "drift": 0.63832,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.03604,
+     "drift": 0.90556,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 55,
+   "label": "tau=55",
+   "content": 42.28247635042668,
+   "style": 94.05400839987398,
+   "frac_style_ge50": 0.94044,
+   "success_style50_content_tau": 0.22344,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.017200000000000003,
+   "table2": {
+    "30": {
+     "success": 0.69708,
+     "drift": 0.24336,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.31804,
+     "drift": 0.6224,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.0414,
+     "drift": 0.89904,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 60,
+   "label": "tau=60",
+   "content": 41.314452578693626,
+   "style": 95.07986839848756,
+   "frac_style_ge50": 0.95112,
+   "success_style50_content_tau": 0.12508000000000002,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.0184,
+   "table2": {
+    "30": {
+     "success": 0.69376,
+     "drift": 0.25736,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.3052,
+     "drift": 0.64592,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.03352,
+     "drift": 0.9176,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 65,
+   "label": "tau=65",
+   "content": 42.297383531205355,
+   "style": 94.32405363942682,
+   "frac_style_ge50": 0.9428799999999999,
+   "success_style50_content_tau": 0.07291999999999998,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.01772,
+   "table2": {
+    "30": {
+     "success": 0.70036,
+     "drift": 0.24252,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.32164,
+     "drift": 0.62124,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.04004,
+     "drift": 0.90284,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 70,
+   "label": "tau=70",
+   "content": 41.904495967924596,
+   "style": 94.72875553789734,
+   "frac_style_ge50": 0.9476800000000001,
+   "success_style50_content_tau": 0.039400000000000004,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.021079999999999998,
+   "table2": {
+    "30": {
+     "success": 0.70168,
+     "drift": 0.246,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.31932,
+     "drift": 0.62836,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.0394,
+     "drift": 0.90828,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 75,
+   "label": "tau=75",
+   "content": 42.19983956682682,
+   "style": 94.32891538879275,
+   "frac_style_ge50": 0.9436800000000001,
+   "success_style50_content_tau": 0.013560000000000003,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.02136,
+   "table2": {
+    "30": {
+     "success": 0.70212,
+     "drift": 0.24156,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.32456,
+     "drift": 0.61912,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.04144,
+     "drift": 0.90224,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 80,
+   "label": "tau=80",
+   "content": 42.08844837397337,
+   "style": 94.45118564520776,
+   "frac_style_ge50": 0.94528,
+   "success_style50_content_tau": 0.001,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.026520000000000002,
+   "table2": {
+    "30": {
+     "success": 0.703,
+     "drift": 0.24228,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.32596,
+     "drift": 0.61932,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.04248,
+     "drift": 0.9028,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 85,
+   "label": "tau=85",
+   "content": 43.63817649114132,
+   "style": 93.36031622041762,
+   "frac_style_ge50": 0.9342,
+   "success_style50_content_tau": 0.0012799999999999999,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.02356,
+   "table2": {
+    "30": {
+     "success": 0.71976,
+     "drift": 0.21444,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.34684,
+     "drift": 0.58736,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.0518,
+     "drift": 0.8824,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 90,
+   "label": "tau=90",
+   "content": 43.204571538865565,
+   "style": 93.739351013273,
+   "frac_style_ge50": 0.93856,
+   "success_style50_content_tau": 0.0,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.029319999999999995,
+   "table2": {
+    "30": {
+     "success": 0.7168,
+     "drift": 0.22176,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.34624,
+     "drift": 0.59232,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.04984,
+     "drift": 0.88872,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "A",
+   "val": 95,
+   "label": "tau=95",
+   "content": 45.21763375687599,
+   "style": 92.31291246801615,
+   "frac_style_ge50": 0.9245599999999999,
+   "success_style50_content_tau": 0.0,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.026920000000000003,
+   "table2": {
+    "30": {
+     "success": 0.73204,
+     "drift": 0.19252,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.37768,
+     "drift": 0.54688,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.06112,
+     "drift": 0.86344,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 0,
+   "label": "Change as few words as possible.",
+   "content": 38.261523361101744,
+   "style": 95.47965132802724,
+   "frac_style_ge50": 0.955,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.03948,
+   "table2": {
+    "30": {
+     "success": 0.62764,
+     "drift": 0.32736,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.26272,
+     "drift": 0.69228,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.02968,
+     "drift": 0.92532,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 1,
+   "label": "Make only small changes and keep most of the original wording.",
+   "content": 49.14277995917201,
+   "style": 88.76300497677923,
+   "frac_style_ge50": 0.888,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.02344,
+   "table2": {
+    "30": {
+     "success": 0.7366,
+     "drift": 0.1514,
+     "copy": 4e-05
+    },
+    "50": {
+     "success": 0.44804,
+     "drift": 0.43996,
+     "copy": 4e-05
+    },
+    "70": {
+     "success": 0.09328,
+     "drift": 0.79472,
+     "copy": 4e-05
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 2,
+   "label": "Keep the meaning, but you may change the wording moderately.",
+   "content": 28.140655551109464,
+   "style": 98.91923733669519,
+   "frac_style_ge50": 0.98976,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.037559999999999996,
+   "table2": {
+    "30": {
+     "success": 0.4616,
+     "drift": 0.52816,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.10176,
+     "drift": 0.888,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.00228,
+     "drift": 0.98748,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 3,
+   "label": "Keep only the general idea; you may change most of the wording.",
+   "content": 25.13838638931513,
+   "style": 99.78956168365478,
+   "frac_style_ge50": 0.9984,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.03064,
+   "table2": {
+    "30": {
+     "success": 0.394,
+     "drift": 0.6044,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.04988,
+     "drift": 0.94852,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.002,
+     "drift": 0.9964,
+     "copy": 0.0
+    }
+   }
+  },
+  {
+   "kind": "B",
+   "val": 4,
+   "label": "You may rewrite it completely.",
+   "content": 17.079224369104022,
+   "style": 99.68609784698486,
+   "frac_style_ge50": 0.9968400000000001,
+   "success_style50_content_tau": null,
+   "frac_empty": 0.0,
+   "frac_exact_copy": 0.0,
+   "frac_refusal": 0.06352000000000001,
+   "table2": {
+    "30": {
+     "success": 0.19384,
+     "drift": 0.803,
+     "copy": 0.0
+    },
+    "50": {
+     "success": 0.0168,
+     "drift": 0.98004,
+     "copy": 0.0
+    },
+    "70": {
+     "success": 0.002,
+     "drift": 0.99484,
+     "copy": 0.0
+    }
+   }
+  }
+ ],
+ "seconds": {
+  "generation": 692.4,
+  "scoring": 198.4,
+  "generation_reused": true
+ },
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition"
+}

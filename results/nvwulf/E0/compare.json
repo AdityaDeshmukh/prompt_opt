@@ -1,0 +1,46 @@
+{
+ "paradetox.copy.style": {
+  "paper": 1.005129337310791,
+  "nvwulf": 1.005129337310791,
+  "absdiff": 0.0,
+  "pass": true
+ },
+ "paradetox.copy.content": {
+  "paper": 99.99999237060547,
+  "nvwulf": 100.0,
+  "absdiff": 7.62939453125e-06,
+  "pass": true
+ },
+ "paradetox.reference.content": {
+  "paper": 60.50334167480469,
+  "nvwulf": 60.50334167480469,
+  "absdiff": 0.0,
+  "pass": true
+ },
+ "paradetox.reference.style": {
+  "paper": 93.22265625,
+  "nvwulf": 93.22264862060547,
+  "absdiff": 7.62939453125e-06,
+  "pass": true
+ },
+ "formality.copy.style": {
+  "paper": 15.185176849365234,
+  "nvwulf": 15.185175895690918,
+  "absdiff": 9.5367431640625e-07,
+  "pass": true
+ },
+ "formality.copy.content": {
+  "paper": 99.99998474121094,
+  "nvwulf": 99.99998474121094,
+  "absdiff": 0.0,
+  "pass": true
+ },
+ "paradetox.n": {
+  "paper": 500,
+  "nvwulf": 500
+ },
+ "formality.n": {
+  "paper": 500,
+  "nvwulf": 500
+ }
+}
